@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AETHERIA: HYPERSTRIKE - FPS Movement & Collision Physics Engine
+   AETHERIA: COMPETITIVE HYPERSTRIKE - Physics Engine & Weapon Inspect ('F')
    ========================================================================== */
 
 export class PhysicsEngine {
@@ -15,24 +15,21 @@ export class PhysicsEngine {
     this.isGrounded = false;
     this.canDoubleJump = true;
 
-    // Movement Params
     this.moveSpeed = 14.0;
     this.jumpForce = 12.0;
     this.gravity = -28.0;
 
-    this.playerRadius = 0.8;
-    this.playerHeight = 1.8;
+    this.inspectAngle = 0;
+    this.isInspecting = false;
 
     this.camera.position.copy(this.position);
-    this.camera.position.y += 1.4; // Eye level offset
+    this.camera.position.y += 1.4;
   }
 
-  // Pointer Lock Mouse Aim Handler
   handleMouseMove(movementX, movementY, sensitivity = 0.0022) {
     this.yaw -= movementX * sensitivity;
     this.pitch -= movementY * sensitivity;
 
-    // Clamp vertical look angle (-89 deg to +89 deg)
     const maxPitch = Math.PI / 2 - 0.05;
     this.pitch = Math.max(-maxPitch, Math.min(maxPitch, this.pitch));
 
@@ -41,9 +38,17 @@ export class PhysicsEngine {
 
   updateCameraRotation() {
     const euler = new THREE.Euler(0, 0, 0, 'YXZ');
-    euler.x = this.pitch;
-    euler.y = this.yaw;
+    euler.x = this.pitch + (this.isInspecting ? Math.sin(this.inspectAngle) * 0.05 : 0);
+    euler.y = this.yaw + (this.isInspecting ? Math.cos(this.inspectAngle) * 0.08 : 0);
     this.camera.quaternion.setFromEuler(euler);
+  }
+
+  triggerWeaponInspect() {
+    this.isInspecting = true;
+    this.inspectAngle = 0;
+    setTimeout(() => {
+      this.isInspecting = false;
+    }, 1800);
   }
 
   getForwardVector() {
@@ -58,8 +63,12 @@ export class PhysicsEngine {
     return dir.normalize();
   }
 
-  // Process movement keys
   update(delta, keysPressed, isFlying = false) {
+    if (this.isInspecting) {
+      this.inspectAngle += delta * 4;
+      this.updateCameraRotation();
+    }
+
     const moveDir = new THREE.Vector3();
     const forward = this.getForwardVector();
     const right = this.getRightVector();
@@ -71,32 +80,24 @@ export class PhysicsEngine {
 
     if (moveDir.lengthSq() > 0) moveDir.normalize();
 
-    // Horizontal Movement
     this.velocity.x = moveDir.x * this.moveSpeed;
     this.velocity.z = moveDir.z * this.moveSpeed;
 
-    // Gravity / Vertical Movement
     if (!isFlying) {
       this.velocity.y += this.gravity * delta;
     } else {
-      // Flight mode (Valkyrie Prime)
       if (keysPressed['Space']) this.velocity.y = 8;
       else if (keysPressed['KeyC']) this.velocity.y = -8;
       else this.velocity.y *= 0.9;
     }
 
-    // Apply Velocity to Position
     this.position.x += this.velocity.x * delta;
     this.position.y += this.velocity.y * delta;
     this.position.z += this.velocity.z * delta;
 
-    // Arena Boundaries & Collisions
     this.resolveCollisions();
-
-    // Check Jump Pads
     this.checkJumpPads();
 
-    // Sync Camera
     this.camera.position.copy(this.position);
     this.camera.position.y += 1.4;
   }
@@ -113,16 +114,12 @@ export class PhysicsEngine {
   }
 
   resolveCollisions() {
-    // Ground level snap
     if (this.position.y <= 1.0) {
       this.position.y = 1.0;
       this.velocity.y = 0;
       this.isGrounded = true;
     }
 
-    // Platform Balcony Collision check (West / East Balconies at y=6, top at 6.75)
-    // West: x in [-33, -17], z in [-6, 6]
-    // East: x in [17, 33], z in [-6, 6]
     const inWestX = this.position.x >= -33 && this.position.x <= -17;
     const inEastX = this.position.x >= 17 && this.position.x <= 33;
     const inZ = this.position.z >= -6 && this.position.z <= 6;
@@ -135,7 +132,6 @@ export class PhysicsEngine {
       }
     }
 
-    // Map Outer Wall Clamp
     const bound = 38.0;
     this.position.x = Math.max(-bound, Math.min(bound, this.position.x));
     this.position.z = Math.max(-bound, Math.min(bound, this.position.z));
@@ -145,7 +141,7 @@ export class PhysicsEngine {
     this.map.jumpPads.forEach(pad => {
       const dist = this.position.distanceTo(pad.position);
       if (dist < pad.radius && this.position.y <= pad.position.y + 1.5) {
-        this.velocity.y = 22.0; // Catapult into air
+        this.velocity.y = 22.0;
         this.isGrounded = false;
       }
     });
@@ -158,7 +154,7 @@ export class PhysicsEngine {
         if (dist < 2.0) {
           hp.active = false;
           hp.mesh.visible = false;
-          hp.respawnTimer = 10.0; // 10s cooldown
+          hp.respawnTimer = 10.0;
           onHealCallback(100);
         }
       }

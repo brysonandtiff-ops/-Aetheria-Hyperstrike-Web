@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AETHERIA: COMPETITIVE HYPERSTRIKE - Phase 4 OMEGA Main Engine
+   AETHERIA: COMPETITIVE HYPERSTRIKE - Phase 5 Main Controller
    ========================================================================== */
 
 import { SoundFX } from './audio/soundFX.js';
@@ -15,6 +15,8 @@ import { BotManager } from './ai/botManager.js';
 import { HUDManager } from './ui/hud.js';
 import { MenuManager } from './ui/menu.js';
 import { BuyShopManager } from './ui/buyMenu.js';
+import { RankedManager } from './ui/rankedUI.js';
+import { MultiplayerManager } from './engine/multiplayer.js';
 
 class GameController {
   constructor() {
@@ -25,6 +27,8 @@ class GameController {
 
     this.hud = new HUDManager();
     this.botManager = new BotManager(this.graphics.scene);
+    this.rankedManager = new RankedManager();
+    this.multiplayer = new MultiplayerManager(this.graphics.scene);
 
     this.buyShop = new BuyShopManager(
       (itemType, cost) => this.onWeaponPurchased(itemType),
@@ -126,6 +130,12 @@ class GameController {
         return;
       }
 
+      if (e.code === 'KeyF') { // Weapon Inspect Animation
+        this.physics.triggerWeaponInspect();
+        this.soundFX.playHitmarker(false);
+        return;
+      }
+
       if (!this.matchState.roundActive) return;
 
       if (e.code === 'KeyQ') {
@@ -213,7 +223,7 @@ class GameController {
 
     this.botManager.respawnAllDead(this.map.spawnPoints.blue, this.map.spawnPoints.red);
 
-    this.hud.showAnnouncement(`ROUND ${this.matchState.currentRound} BUY PHASE`, 'PRESS [B] TO BUY WEAPONS & SKINS');
+    this.hud.showAnnouncement(`ROUND ${this.matchState.currentRound} BUY PHASE`, 'PRESS [B] TO BUY WEAPONS & SKINS | [F] INSPECT WEAPON');
     this.soundFX.playVictoryFanfare();
     this.soundFX.speakVoice(`Round ${this.matchState.currentRound}. Buy Phase.`);
 
@@ -275,12 +285,14 @@ class GameController {
     if (winnerTeam === 'blue') {
       this.matchState.blueRounds++;
       this.buyShop.addRoundRewards(true);
+      this.rankedManager.addMatchResult(true);
       this.hud.showAnnouncement('ROUND WON!', 'ATTACKERS ELIMINATED DEFENDERS');
       this.soundFX.playVictoryFanfare();
       this.soundFX.speakVoice("Round Won.");
     } else {
       this.matchState.redRounds++;
       this.buyShop.addRoundRewards(false);
+      this.rankedManager.addMatchResult(false);
       this.hud.showAnnouncement('ROUND LOST', 'DEFENDERS WIN ROUND');
       this.soundFX.speakVoice("Round Lost.");
     }
@@ -334,7 +346,9 @@ class GameController {
       const isMoving = this.keysPressed['KeyW'] || this.keysPressed['KeyS'] || this.keysPressed['KeyA'] || this.keysPressed['KeyD'];
       this.physics.update(delta, this.keysPressed, isFlying);
 
-      // Check Spatial Teleporters
+      // Send position via WebSocket multiplayer client
+      this.multiplayer.sendMove(this.physics.position, this.physics.yaw);
+
       const warpTarget = this.map.checkTeleporters(this.physics.position);
       if (warpTarget) {
         this.physics.position.copy(warpTarget);
@@ -370,7 +384,6 @@ class GameController {
         isMoving
       );
     } else if (this.matchState.deathCamActive) {
-      // Third-person Death Cam replay view tracking killer bot
       this.camAngle += delta * 1.5;
       this.graphics.camera.position.x = this.killerPos.x + Math.sin(this.camAngle) * 6;
       this.graphics.camera.position.z = this.killerPos.z + Math.cos(this.camAngle) * 6;
