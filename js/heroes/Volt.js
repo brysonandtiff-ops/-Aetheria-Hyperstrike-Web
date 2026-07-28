@@ -1,37 +1,39 @@
 /* ==========================================================================
-   AETHERIA: HYPERSTRIKE - Volt (Kinetic Assassin) Hero Implementation
+   AETHERIA: COMPETITIVE HYPERSTRIKE - Volt Hero (Upgraded Meaningful Ultimate)
    ========================================================================== */
 
 import { Hero } from './Hero.js';
 
 export class VoltHero extends Hero {
   constructor() {
-    super('VOLT', 'DUELIST', 250, 0);
-    this.cd1Max = 5.0;  // Phase Warp
-    this.cd2Max = 8.0;  // Arc Shuriken
+    super('VOLT', 'DUELIST', 200, 25);
+    this.cd1Max = 4.0;
+    this.cd2Max = 6.0;
     this.weaponName = 'PLASMA KATANA';
   }
 
   usePrimaryFire(physics, graphics, soundFX, botManager, hud) {
     if (this.isDead || this.isStunned || this.isTimeFrozen) return;
 
-    soundFX.playGunshot('laser');
+    soundFX.playGunshot('katana');
     const eyePos = physics.camera.position.clone();
     const dir = physics.getForwardVector();
 
-    // Spawn 3D crescent energy arc
-    const projectile = graphics.createProjectileMesh('slash', eyePos.clone().addScaledVector(dir, 1), dir, 0xffd700);
+    const color = this.isUltActive ? 0xffd700 : 0x00f3ff;
+    graphics.createProjectileMesh('slash', eyePos.clone().addScaledVector(dir, 1), dir, color);
 
-    // Raycast hit check
-    const raycaster = new THREE.Raycaster(eyePos, dir, 0, 40);
+    const raycaster = new THREE.Raycaster(eyePos, dir, 0, this.isUltActive ? 50 : 35);
     const hitBot = botManager.checkRaycastHit(raycaster, 'blue');
     if (hitBot) {
-      const dmg = hitBot.takeDamage(45, false);
-      this.addUltCharge(12);
-      hud.showHitmarker(false);
-      hud.spawnDamageNumber(hitBot.position, dmg, false, graphics);
-      soundFX.playHitmarker(false);
-      graphics.spawnParticleBurst(hitBot.position, 0xffd700, 8, 8);
+      const dmgAmount = this.isUltActive ? 95 : 45;
+      const isHeadshot = Math.random() < 0.35;
+      const finalDmg = hitBot.takeDamage(isHeadshot ? dmgAmount * 2 : dmgAmount, isHeadshot);
+
+      this.addUltCharge(isHeadshot ? 15 : 8);
+      hud.showHitmarker(isHeadshot);
+      hud.spawnDamageNumber(hitBot.position, finalDmg, isHeadshot, graphics);
+      soundFX.playHitmarker(isHeadshot);
+      graphics.spawnParticleBurst(hitBot.position, color, 12, 10);
     }
   }
 
@@ -40,45 +42,35 @@ export class VoltHero extends Hero {
     this.cd1Current = this.cd1Max;
 
     soundFX.playAbilitySound('warp');
-    const startPos = physics.position.clone();
     const dir = physics.getForwardVector();
+    const startPos = physics.position.clone();
 
-    // Spawn decoy clone explosion mesh at start position
-    graphics.spawnParticleBurst(startPos, 0x00f3ff, 20, 12);
-
-    // Teleport forward 15 meters
-    physics.position.addScaledVector(dir, 15);
+    physics.position.addScaledVector(dir, 14);
     physics.resolveCollisions();
 
-    // Explode decoy after 1 second dealing splash damage
-    setTimeout(() => {
-      graphics.spawnShockwaveRing(startPos, 0x00f3ff, 8);
-      botManager.applyAreaDamage(startPos, 7.0, 80, 'blue', (bot, dmg) => {
-        hud.spawnDamageNumber(bot.position, dmg, true, graphics);
-        this.addUltCharge(15);
-      });
-    }, 800);
+    graphics.spawnParticleBurst(startPos, 0x00f3ff, 15, 8);
+    graphics.spawnParticleBurst(physics.position, 0x00f3ff, 20, 12);
   }
 
   useAbility2(physics, graphics, soundFX, botManager, hud) {
     if (!this.canUseAbility2()) return;
     this.cd2Current = this.cd2Max;
 
-    soundFX.playAbilitySound('warp');
-    const pos = physics.position.clone();
+    soundFX.playAbilitySound('shuriken');
+    const eyePos = physics.camera.position.clone();
     const dir = physics.getForwardVector();
 
-    // Find up to 4 nearby enemy targets
-    const enemies = botManager.getEnemiesInRange(pos, 25.0, 'blue');
-    enemies.slice(0, 4).forEach((bot, idx) => {
-      setTimeout(() => {
-        const dmg = bot.takeDamage(55, false);
-        this.addUltCharge(10);
-        hud.spawnDamageNumber(bot.position, dmg, false, graphics);
-        graphics.spawnParticleBurst(bot.position, 0xffd700, 12, 10);
-        soundFX.playHitmarker(false);
-      }, idx * 150);
-    });
+    graphics.createProjectileMesh('bullet', eyePos, dir, 0x00f3ff);
+
+    const raycaster = new THREE.Raycaster(eyePos, dir, 0, 40);
+    const hitBot = botManager.checkRaycastHit(raycaster, 'blue');
+    if (hitBot) {
+      const dmg = hitBot.takeDamage(60, false);
+      this.addUltCharge(10);
+      hud.showHitmarker(false);
+      hud.spawnDamageNumber(hitBot.position, dmg, false, graphics);
+      soundFX.playHitmarker(false);
+    }
   }
 
   useUltimate(physics, graphics, soundFX, botManager, hud) {
@@ -87,28 +79,15 @@ export class VoltHero extends Hero {
     this.isUltActive = true;
 
     soundFX.playUltimateVoice('VOLT');
-    hud.showAnnouncement('OVERCLOCK BLADE DANCE', 'STRIKING ALL TARGETS IN RANGE');
+    hud.showAnnouncement('OVERCLOCK BLADE DANCE', '100% ATTACK SPEED + 2.0x SPEED + 95 DMG SLASHES!');
 
+    physics.moveSpeed = 28.0; // Double movement speed
     const pos = physics.position.clone();
-    const targets = botManager.getEnemiesInRange(pos, 30.0, 'blue');
+    graphics.spawnShockwaveRing(pos, 0xffd700, 20);
 
-    let strikeCount = 0;
-    const interval = setInterval(() => {
-      strikeCount++;
-      targets.forEach(bot => {
-        if (!bot.isDead) {
-          const dmg = bot.takeDamage(75, true);
-          hud.spawnDamageNumber(bot.position, dmg, true, graphics);
-          graphics.spawnParticleBurst(bot.position, 0xffd700, 15, 14);
-          graphics.spawnShockwaveRing(bot.position, 0xff0055, 4);
-          soundFX.playHitmarker(true);
-        }
-      });
-
-      if (strikeCount >= 3) {
-        clearInterval(interval);
-        this.isUltActive = false;
-      }
-    }, 250);
+    setTimeout(() => {
+      this.isUltActive = false;
+      physics.moveSpeed = 14.0;
+    }, 8000);
   }
 }

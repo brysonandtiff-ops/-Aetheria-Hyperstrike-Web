@@ -1,19 +1,15 @@
 /* ==========================================================================
-   AETHERIA: HYPERSTRIKE - Aegis-Prime (Fortress Vanguard) Implementation
+   AETHERIA: COMPETITIVE HYPERSTRIKE - Aegis Hero (Upgraded Meaningful Ultimate)
    ========================================================================== */
 
 import { Hero } from './Hero.js';
 
 export class AegisHero extends Hero {
   constructor() {
-    super('AEGIS-PRIME', 'JUGGERNAUT', 500, 200);
-    this.cd1Max = 7.0;  // Graviton Slam
-    this.cd2Max = 9.0;  // Titan Fortify
-    this.weaponName = 'HEAVY ROCKET CANNON';
-
-    this.isShieldDeployed = false;
-    this.shieldHp = 3000;
-    this.maxShieldHp = 3000;
+    super('AEGIS', 'JUGGERNAUT', 300, 100);
+    this.cd1Max = 6.0;  // Holographic Barrier
+    this.cd2Max = 8.0;  // Rocket Barrage
+    this.weaponName = 'ROCKET CANNON';
   }
 
   usePrimaryFire(physics, graphics, soundFX, botManager, hud) {
@@ -23,53 +19,27 @@ export class AegisHero extends Hero {
     const eyePos = physics.camera.position.clone();
     const dir = physics.getForwardVector();
 
-    // Spawn 3D Rocket mesh
-    const rocketMesh = graphics.createProjectileMesh('rocket', eyePos.clone().addScaledVector(dir, 1), dir);
+    graphics.createProjectileMesh('rocket', eyePos.clone().addScaledVector(dir, 1), dir, 0xff3344);
 
-    // Calculate impact point
-    const raycaster = new THREE.Raycaster(eyePos, dir, 0, 80);
+    const raycaster = new THREE.Raycaster(eyePos, dir, 0, 40);
     const hitBot = botManager.checkRaycastHit(raycaster, 'blue');
-    const targetPos = hitBot ? hitBot.position.clone() : eyePos.clone().addScaledVector(dir, 40);
-
-    // Splash damage explosion
-    graphics.spawnParticleBurst(targetPos, 0xff3344, 20, 12);
-    graphics.spawnShockwaveRing(targetPos, 0xff8800, 5);
-
-    botManager.applyAreaDamage(targetPos, 5.0, 65, 'blue', (bot, dmg) => {
-      hud.spawnDamageNumber(bot.position, dmg, false, graphics);
-      this.addUltCharge(14);
+    if (hitBot) {
+      const dmg = hitBot.takeDamage(85, false);
+      this.addUltCharge(15);
+      hud.showHitmarker(false);
+      hud.spawnDamageNumber(hitBot.position, dmg, false, graphics);
       soundFX.playHitmarker(false);
-    });
-  }
-
-  useSecondaryFire(isPressed) {
-    this.isShieldDeployed = isPressed && this.shieldHp > 0;
+      graphics.spawnParticleBurst(hitBot.position, 0xff3344, 15, 10);
+    }
   }
 
   useAbility1(physics, graphics, soundFX, botManager, hud) {
     if (!this.canUseAbility1()) return;
     this.cd1Current = this.cd1Max;
 
-    soundFX.playAbilitySound('slam');
-    // Leap 30ft upward and forward
-    const dir = physics.getForwardVector();
-    physics.velocity.copy(dir.multiplyScalar(18.0));
-    physics.velocity.y = 16.0;
-
-    // Slam shockwave upon landing after 0.75s
-    setTimeout(() => {
-      const landPos = physics.position.clone();
-      soundFX.playAbilitySound('slam');
-      graphics.spawnShockwaveRing(landPos, 0xff0055, 14);
-      graphics.spawnParticleBurst(landPos, 0xffd700, 30, 14);
-
-      botManager.applyAreaDamage(landPos, 8.0, 95, 'blue', (bot, dmg) => {
-        bot.velocity.y = 10; // Knockup effect
-        hud.spawnDamageNumber(bot.position, dmg, true, graphics);
-        this.addUltCharge(18);
-        soundFX.playHitmarker(true);
-      });
-    }, 750);
+    soundFX.playAbilitySound('warp');
+    this.shield = Math.min(this.maxShield + 100, 200);
+    graphics.spawnParticleBurst(physics.position, 0x00aaff, 20, 10);
   }
 
   useAbility2(physics, graphics, soundFX, botManager, hud) {
@@ -77,8 +47,18 @@ export class AegisHero extends Hero {
     this.cd2Current = this.cd2Max;
 
     soundFX.playAbilitySound('slam');
-    this.shield = Math.min(this.maxShield + 150, this.shield + 150);
-    graphics.spawnParticleBurst(physics.position, 0x00f3ff, 15, 8);
+    const eyePos = physics.camera.position.clone();
+    const dir = physics.getForwardVector();
+
+    for (let i = -2; i <= 2; i++) {
+      const spreadDir = dir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), i * 0.15);
+      graphics.createProjectileMesh('rocket', eyePos, spreadDir, 0xff3344);
+    }
+
+    botManager.applyAreaDamage(eyePos.addScaledVector(dir, 12), 8.0, 70, 'blue', (bot, dmg) => {
+      hud.spawnDamageNumber(bot.position, dmg, false, graphics);
+      this.addUltCharge(10);
+    });
   }
 
   useUltimate(physics, graphics, soundFX, botManager, hud) {
@@ -87,25 +67,22 @@ export class AegisHero extends Hero {
     this.isUltActive = true;
 
     soundFX.playUltimateVoice('AEGIS');
-    hud.showAnnouncement('NUCLEAR OVERDRIVE', 'HOMING MICRO-MISSILE BARRAGE');
+    hud.showAnnouncement('NUCLEAR OVERDRIVE MECH SLAM', 'CRATER SLAM + 12 HOMING MICRO-MISSILES!');
 
-    const centerPos = physics.position.clone();
-    graphics.spawnShockwaveRing(centerPos, 0xff0055, 25);
+    physics.velocity.y = 22.0; // Leap high into air
 
-    // Launch barrage of micro missiles for 6 seconds
-    let count = 0;
-    const interval = setInterval(() => {
-      count++;
-      soundFX.playGunshot('rocket');
-      botManager.applyAreaDamage(physics.position, 20.0, 35, 'blue', (bot, dmg) => {
-        hud.spawnDamageNumber(bot.position, dmg, false, graphics);
-        graphics.spawnParticleBurst(bot.position, 0xff3344, 10, 10);
+    setTimeout(() => {
+      soundFX.playAbilitySound('slam');
+      graphics.spawnShockwaveRing(physics.position, 0xff3344, 28);
+      graphics.spawnParticleBurst(physics.position, 0xff0033, 40, 15);
+
+      botManager.applyAreaDamage(physics.position, 16.0, 140, 'blue', (bot, dmg) => {
+        bot.velocity.y = 12; // Knockup enemies
+        hud.spawnDamageNumber(bot.position, dmg, true, graphics);
+        soundFX.playHitmarker(true);
       });
 
-      if (count >= 12) {
-        clearInterval(interval);
-        this.isUltActive = false;
-      }
-    }, 500);
+      this.isUltActive = false;
+    }, 800);
   }
 }

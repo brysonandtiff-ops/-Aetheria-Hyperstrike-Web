@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AETHERIA: COMPETITIVE HYPERSTRIKE - Ignis (Pyromancer) Implementation
+   AETHERIA: COMPETITIVE HYPERSTRIKE - Ignis Hero (Upgraded Meaningful Ultimate)
    ========================================================================== */
 
 import { Hero } from './Hero.js';
@@ -66,15 +66,17 @@ export class IgnisHero extends Hero {
     this.isUltActive = true;
 
     soundFX.playUltimateVoice('IGNIS');
-    hud.showAnnouncement('FLAME WALL INFERNO', 'RAISING SEARING INFERNO WALL');
+    hud.showAnnouncement('CATACLYSMIC HELLFIRE INFERNO', 'ERUPTING MAGMA PILLARS BURNING ENEMY ARMOR!');
 
     const pos = physics.position.clone();
-    graphics.spawnShockwaveRing(pos, 0xff1100, 25);
+    graphics.spawnShockwaveRing(pos, 0xff1100, 28);
 
     let ticks = 0;
     const interval = setInterval(() => {
       ticks++;
-      botManager.applyAreaDamage(pos, 20.0, 40, 'blue', (bot, dmg) => {
+      graphics.spawnParticleBurst(pos, 0xff3300, 25, 15);
+
+      botManager.applyAreaDamage(pos, 22.0, 50, 'blue', (bot, dmg) => {
         hud.spawnDamageNumber(bot.position, dmg, true, graphics);
         soundFX.playHitmarker(true);
       });

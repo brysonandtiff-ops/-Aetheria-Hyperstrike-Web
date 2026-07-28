@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AETHERIA: COMPETITIVE HYPERSTRIKE - Zephyr (Wind Assassin) Implementation
+   AETHERIA: COMPETITIVE HYPERSTRIKE - Zephyr Hero (Upgraded Meaningful Ultimate)
    ========================================================================== */
 
 import { Hero } from './Hero.js';
@@ -7,8 +7,8 @@ import { Hero } from './Hero.js';
 export class ZephyrHero extends Hero {
   constructor() {
     super('ZEPHYR', 'DUELIST', 200, 25);
-    this.cd1Max = 4.0;  // Tailwind Dash
-    this.cd2Max = 6.0;  // Updraft Jump
+    this.cd1Max = 4.0;
+    this.cd2Max = 6.0;
     this.weaponName = 'WIND BLADE ARC';
   }
 
@@ -49,7 +49,7 @@ export class ZephyrHero extends Hero {
     this.cd2Current = this.cd2Max;
 
     soundFX.playAbilitySound('flight');
-    physics.velocity.y = 18.0; // Launch upward
+    physics.velocity.y = 18.0;
     physics.isGrounded = false;
     graphics.spawnShockwaveRing(physics.position, 0x00ffcc, 8);
   }
@@ -60,21 +60,21 @@ export class ZephyrHero extends Hero {
     this.isUltActive = true;
 
     soundFX.playUltimateVoice('ZEPHYR');
-    hud.showAnnouncement('TORNADO VORTEX', 'SUMMONING RAGING WINDSTORM');
+    hud.showAnnouncement('RAGING HYPER TORNADO VORTEX', 'SPINNING ALL ENEMIES INTO MID-AIR CYCLONE!');
 
     const pos = physics.position.clone();
-    graphics.spawnShockwaveRing(pos, 0x00ffcc, 22);
+    graphics.spawnShockwaveRing(pos, 0x00ffcc, 26);
 
     let count = 0;
     const interval = setInterval(() => {
       count++;
-      botManager.applyAreaDamage(pos, 18.0, 50, 'blue', (bot, dmg) => {
-        bot.velocity.y = 8;
+      botManager.applyAreaDamage(pos, 22.0, 55, 'blue', (bot, dmg) => {
+        bot.velocity.y = 14; // Lift into air cyclone
         hud.spawnDamageNumber(bot.position, dmg, true, graphics);
         soundFX.playHitmarker(true);
       });
 
-      if (count >= 6) {
+      if (count >= 7) {
         clearInterval(interval);
         this.isUltActive = false;
       }
