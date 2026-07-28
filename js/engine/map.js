@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AETHERIA: COMPETITIVE HYPERSTRIKE - Map Engine (Phase 4 Portals & Barrels)
+   AETHERIA: COMPETITIVE HYPERSTRIKE - Map Engine (Phase 7-10 20 Upgrades Expansion)
    ========================================================================== */
 
 export class MapEngine {
@@ -10,8 +10,10 @@ export class MapEngine {
     this.healthPacks = [];
     this.teleporters = [];
     this.barrels = [];
+    this.glassPanes = [];
     this.siteA = null;
     this.siteB = null;
+    this.siteC = null;
     this.spikeMesh = null;
     this.isSpikePlanted = false;
     this.spikePosition = null;
@@ -48,33 +50,40 @@ export class MapEngine {
     gridHelper.material.transparent = true;
     this.scene.add(gridHelper);
 
-    // 2. Bomb Sites A & B
+    // 2. Bomb Sites A, B, and Site C (3-Site Haven Layout Expansion)
     this.buildBombSites();
 
-    // 3. Platforms & Cover Pillars
+    // 3. Platforms & Cover
     this.buildPlatformsAndCover();
 
-    // 4. Interactive Portals & Explosive Barrels (Phase 4)
-    this.buildPortalsAndBarrels();
+    // 4. Portals, Barrels, & Destructible Glass (Upgrades 14 & 15)
+    this.buildPortalsAndDestructibles();
   }
 
   buildBombSites() {
-    const ringGeom = new THREE.RingGeometry(6, 6.5, 32);
+    const ringGeom = new THREE.RingGeometry(5.5, 6, 32);
     ringGeom.rotateX(-Math.PI / 2);
 
+    // Site A
     const ringAMat = new THREE.MeshBasicMaterial({ color: 0xff3344, side: THREE.DoubleSide });
     const ringA = new THREE.Mesh(ringGeom, ringAMat);
     ringA.position.set(-25, 6.8, 0);
     this.scene.add(ringA);
+    this.siteA = { name: 'SITE A', position: new THREE.Vector3(-25, 6.75, 0), radius: 6.5 };
 
-    this.siteA = { name: 'SITE A', position: new THREE.Vector3(-25, 6.75, 0), radius: 7.0 };
-
+    // Site B
     const ringBMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff, side: THREE.DoubleSide });
     const ringB = new THREE.Mesh(ringGeom, ringBMat);
     ringB.position.set(25, 6.8, 0);
     this.scene.add(ringB);
+    this.siteB = { name: 'SITE B', position: new THREE.Vector3(25, 6.75, 0), radius: 6.5 };
 
-    this.siteB = { name: 'SITE B', position: new THREE.Vector3(25, 6.75, 0), radius: 7.0 };
+    // Site C Expansion (Upgrade 7)
+    const ringCMat = new THREE.MeshBasicMaterial({ color: 0x00ff88, side: THREE.DoubleSide });
+    const ringC = new THREE.Mesh(ringGeom, ringCMat);
+    ringC.position.set(0, 0.15, -12);
+    this.scene.add(ringC);
+    this.siteC = { name: 'SITE C', position: new THREE.Vector3(0, 0.1, -12), radius: 6.5 };
   }
 
   buildPlatformsAndCover() {
@@ -102,8 +111,8 @@ export class MapEngine {
     });
   }
 
-  buildPortalsAndBarrels() {
-    // North & South Portals
+  buildPortalsAndDestructibles() {
+    // Portals
     const portalGeom = new THREE.TorusGeometry(2.5, 0.2, 16, 32);
     const portalMat = new THREE.MeshStandardMaterial({ color: 0xaa44ff, emissive: 0xaa44ff, emissiveIntensity: 2 });
 
@@ -120,18 +129,19 @@ export class MapEngine {
       { pos: new THREE.Vector3(0, 1, 28), target: new THREE.Vector3(0, 2, -26), mesh: portalSouth }
     );
 
-    // 4 Explosive Plasma Barrels
+    // Destructible Glass Windows (Upgrade 15)
+    const glassGeom = new THREE.BoxGeometry(6, 4, 0.3);
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x88ccff, transparent: true, opacity: 0.45, roughness: 0.1 });
+    const glass = new THREE.Mesh(glassGeom, glassMat);
+    glass.position.set(0, 3, 0);
+    this.scene.add(glass);
+    this.glassPanes.push({ mesh: glass, hp: 30, destroyed: false });
+
+    // Explosive Barrels
     const barrelGeom = new THREE.CylinderGeometry(0.7, 0.7, 1.8, 16);
     const barrelMat = new THREE.MeshStandardMaterial({ color: 0xff3300, emissive: 0xff1100, emissiveIntensity: 1 });
 
-    const barrelPositions = [
-      new THREE.Vector3(-12, 1, -10),
-      new THREE.Vector3(12, 1, -10),
-      new THREE.Vector3(-12, 1, 10),
-      new THREE.Vector3(12, 1, 10)
-    ];
-
-    barrelPositions.forEach((pos, idx) => {
+    [new THREE.Vector3(-12, 1, -10), new THREE.Vector3(12, 1, -10), new THREE.Vector3(-12, 1, 10), new THREE.Vector3(12, 1, 10)].forEach((pos, idx) => {
       const mesh = new THREE.Mesh(barrelGeom, barrelMat);
       mesh.position.copy(pos);
       this.scene.add(mesh);
@@ -141,9 +151,7 @@ export class MapEngine {
 
   checkTeleporters(entityPos) {
     for (let t of this.teleporters) {
-      if (entityPos.distanceTo(t.pos) < 2.5) {
-        return t.target.clone();
-      }
+      if (entityPos.distanceTo(t.pos) < 2.5) return t.target.clone();
     }
     return null;
   }
