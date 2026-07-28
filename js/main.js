@@ -1,11 +1,12 @@
 /* ==========================================================================
-   AETHERIA: COMPETITIVE HYPERSTRIKE - Phase 11-20 (50 Upgrades Main Controller)
+   AETHERIA: COMPETITIVE HYPERSTRIKE - Main Controller with VFX & SFX Engine
    ========================================================================== */
 
 import { SoundFX } from './audio/soundFX.js';
 import { GraphicsEngine } from './engine/graphics.js';
 import { MapEngine } from './engine/map.js';
 import { PhysicsEngine } from './engine/physics.js';
+import { VFXSFXEngine } from './engine/vfx_sfx_engine.js';
 import { VoltHero } from './heroes/Volt.js';
 import { ChronosHero } from './heroes/Chronos.js';
 import { ValkyrieHero } from './heroes/Valkyrie.js';
@@ -26,6 +27,7 @@ class GameController {
     this.graphics = new GraphicsEngine('game-container');
     this.map = new MapEngine(this.graphics.scene);
     this.physics = new PhysicsEngine(this.graphics.camera, this.map);
+    this.vfxEngine = new VFXSFXEngine(this.graphics.scene, this.soundFX);
 
     this.hud = new HUDManager();
     this.botManager = new BotManager(this.graphics.scene);
@@ -140,14 +142,14 @@ class GameController {
         return;
       }
 
-      if (e.code === 'KeyG') { // Ground Weapon Pickup
+      if (e.code === 'KeyG') {
         this.hero.weaponName = 'OPERATOR AWP (PICKUP)';
         this.soundFX.playAbilitySound('warp');
         this.hud.showAnnouncement('WEAPON PICKED UP', 'EQUIPPED GROUND OPERATOR AWP');
         return;
       }
 
-      if (e.code === 'KeyN') { // Combat Log Analysis
+      if (e.code === 'KeyN') {
         this.hud.showAnnouncement('COMBAT LOG ANALYTICS', 'ROUND DAMAGE DEALT: 340 HP | RECEIVED: 45 HP');
         this.soundFX.playVictoryFanfare();
         return;
@@ -157,7 +159,7 @@ class GameController {
         const dir = this.physics.getForwardVector();
         const smokePos = this.physics.position.clone().addScaledVector(dir, 15);
         this.graphics.spawnSmokeDome(smokePos, 6.0, 15.0);
-        this.soundFX.playAbilitySound('blackhole');
+        this.vfxEngine.spawnVortexSwirl(smokePos, 0x224466, 6.0, 15.0);
         this.hud.showAnnouncement('SMOKE ORB DEPLOYED', 'BLOCKING ENEMY LINE OF SIGHT');
         return;
       }
@@ -165,16 +167,8 @@ class GameController {
       if (e.code === 'KeyV') {
         const dir = this.physics.getForwardVector();
         const flashPos = this.physics.position.clone().addScaledVector(dir, 12);
-        this.graphics.spawnShockwaveRing(flashPos, 0xffffff, 14);
-        this.soundFX.playHitmarker(true);
+        this.vfxEngine.spawnMultiRingShockwave(flashPos, 0xffffff, 1.2);
         this.hud.showAnnouncement('FLASHBANG DETONATED', 'BLINDING ENEMIES IN RADIUS');
-        return;
-      }
-
-      if (e.code === 'Digit3') { // Melee Knife
-        this.hero.weaponName = 'KARAMBIT KNIFE';
-        this.soundFX.playGunshot('laser');
-        this.hud.showAnnouncement('MELEE EQUIPPED', 'KARAMBIT KNIFE SLASH READY');
         return;
       }
 
@@ -182,6 +176,13 @@ class GameController {
 
       if (e.code === 'KeyQ') {
         this.hero.useUltimate(this.physics, this.graphics, this.soundFX, this.botManager, this.hud);
+        if (this.activeHeroKey === 'solaris' || this.activeHeroKey === 'ignis') {
+          this.vfxEngine.spawnOrbitalLaserBeam(this.physics.position.clone().addScaledVector(this.physics.getForwardVector(), 18), 0xffd700, 3.5);
+        } else if (this.activeHeroKey === 'chronos' || this.activeHeroKey === 'zephyr') {
+          this.vfxEngine.spawnVortexSwirl(new THREE.Vector3(0, 2, 0), 0xaa44ff, 8.0, 5.0);
+        } else {
+          this.vfxEngine.spawnMultiRingShockwave(this.physics.position, 0x00f3ff, 1.5);
+        }
       } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
         this.hero.useAbility1(this.physics, this.graphics, this.soundFX, this.botManager, this.hud);
       } else if (e.code === 'Space') {
@@ -265,9 +266,9 @@ class GameController {
 
     this.botManager.respawnAllDead(this.map.spawnPoints.blue, this.map.spawnPoints.red);
 
-    this.hud.showAnnouncement(`ROUND ${this.matchState.currentRound} OMEGA 50`, '7 HERO ROSTER | SITES A, B, C | [G] PICKUP | [N] COMBAT LOG');
+    this.hud.showAnnouncement(`ROUND ${this.matchState.currentRound} VFX & SFX ENGINE`, 'VOLUMETRIC LASER BEAMS & VORTEX SWIRLS ENGAGED');
     this.soundFX.playVictoryFanfare();
-    this.soundFX.speakVoice(`Round ${this.matchState.currentRound}. Omega 50 Engaged.`);
+    this.soundFX.speakVoice(`Round ${this.matchState.currentRound}. Visual Effects Engine Engaged.`);
 
     setTimeout(() => {
       this.matchState.isBuyPhase = false;
@@ -390,12 +391,13 @@ class GameController {
       this.physics.update(delta, this.keysPressed, isFlying);
 
       this.multiplayer.sendMove(this.physics.position, this.physics.yaw);
+      this.vfxEngine.update(delta);
 
       const warpTarget = this.map.checkTeleporters(this.physics.position);
       if (warpTarget) {
         this.physics.position.copy(warpTarget);
         this.soundFX.playAbilitySound('warp');
-        this.graphics.spawnParticleBurst(this.physics.position, 0xaa44ff, 20, 10);
+        this.vfxEngine.spawnVortexSwirl(this.physics.position, 0xaa44ff, 4.0, 1.5);
       }
 
       this.checkSpikePlanting(delta);
