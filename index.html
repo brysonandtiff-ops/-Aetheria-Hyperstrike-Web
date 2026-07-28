@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AETHERIA: COMPETITIVE HYPERSTRIKE - OMEGA 50 EDITION</title>
+  <title>AETHERIA: COMPETITIVE HYPERSTRIKE - CENTURION EDITION</title>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,10 +15,19 @@
 
   <div id="ui-layer">
     
-    <!-- Tactical Minimap Radar (Top Left) -->
+    <!-- Tactical Minimap Radar -->
     <div id="minimap-container" class="glass-panel">
       <canvas id="minimap-canvas" width="140" height="140"></canvas>
       <div class="minimap-label">RADAR SCAN</div>
+    </div>
+
+    <!-- In-Game Chat Box System -->
+    <div id="chat-box-container" class="glass-panel">
+      <div id="chat-messages-log">
+        <div class="chat-msg system-msg">[SYSTEM]: Match Started. Welcome to Aetheria Hyperstrike.</div>
+        <div class="chat-msg bot-msg">[TEAM] Aegis-Bot: Defending Site A!</div>
+      </div>
+      <input type="text" id="chat-input" placeholder="Press [ENTER] to chat (/all, /team)..." autocomplete="off">
     </div>
 
     <!-- Crosshair -->
@@ -70,7 +79,7 @@
     <!-- Announcement Banner -->
     <div id="announcement-banner" class="hidden">
       <div id="announcement-title">BUY PHASE</div>
-      <div id="announcement-subtitle">PRESS [B] SHOP | [C] SMOKE | [V] FLASH | [G] PICKUP WEAPON</div>
+      <div id="announcement-subtitle">PRESS [ENTER] CHAT | [B] SHOP | [F] INSPECT | [C] SMOKE | [V] FLASH</div>
     </div>
 
     <!-- Spike Plant / Defuse Progress Bar -->
@@ -150,20 +159,20 @@
       </div>
     </div>
 
-    <!-- CS2 / VALORANT BUY SHOP & SKIN CUSTOMIZER MODAL (`B` Key) -->
+    <!-- Buy Shop Modal -->
     <div id="buy-shop-modal" class="modal-overlay hidden">
       <div class="shop-box glass-panel-heavy">
         <div class="shop-header">
-          <h2>BUY MENU & RECOIL PATTERN STUDIO</h2>
+          <h2>BUY MENU & WEAPON TEXTURE STUDIO</h2>
           <div class="credits-badge">CREDITS: <span id="shop-credits-num">$800</span></div>
         </div>
 
         <div class="skin-selector-bar">
-          <span class="skin-label">LASER TRACER SKIN:</span>
+          <span class="skin-label">WEAPON TEXTURE:</span>
           <button class="skin-btn active" data-skin="cyan">CYBER CYAN</button>
-          <button class="skin-btn" data-skin="purple">OBSIDIAN VOID 🟣</button>
-          <button class="skin-btn" data-skin="gold">CYBER GOLD 🟡</button>
-          <button class="skin-btn" data-skin="green">ACID TOXIC 🟢</button>
+          <button class="skin-btn" data-skin="purple">OBSIDIAN CARBON 🖤</button>
+          <button class="skin-btn" data-skin="gold">DAMASCENE GOLD 🟡</button>
+          <button class="skin-btn" data-skin="green">ACID MESH 🟢</button>
         </div>
 
         <div class="shop-grid">
@@ -213,10 +222,6 @@
               <div class="item-name">DEFUSE KIT (3.5s DEFUSE)</div>
               <div class="item-cost">$400</div>
             </div>
-            <div class="shop-item-card" data-item="smoke_orb" data-cost="200">
-              <div class="item-name">SMOKE ORB GRENADE</div>
-              <div class="item-cost">$200</div>
-            </div>
           </div>
         </div>
 
@@ -224,62 +229,36 @@
       </div>
     </div>
 
-    <!-- Start / 7-Hero Select Screen Overlay -->
+    <!-- Start / 9-Hero Select Screen Overlay -->
     <div id="hero-select-modal" class="modal-overlay">
       <div class="hero-select-box glass-panel-heavy">
         <div class="modal-header">
-          <h1 class="logo-title">AETHERIA <span class="logo-sub">HYPERSTRIKE 50 OMEGA</span></h1>
-          <p class="modal-subtitle">7 HERO OPERATIVE ROSTER</p>
+          <h1 class="logo-title">AETHERIA <span class="logo-sub">HYPERSTRIKE CENTURION</span></h1>
+          <p class="modal-subtitle">9 HERO OPERATIVE ROSTER & SPECIAL MOVES</p>
         </div>
 
-        <div class="hero-grid seven-hero-grid">
-          <div class="hero-card active" data-hero="volt">
-            <div class="card-badge duelist-badge">DUELIST</div>
-            <div class="card-avatar volt-img">⚡</div>
-            <h3>VOLT</h3>
-          </div>
-          <div class="hero-card" data-hero="chronos">
-            <div class="card-badge controller-badge">CONTROLLER</div>
-            <div class="card-avatar chronos-img">⌛</div>
-            <h3>CHRONOS</h3>
-          </div>
-          <div class="hero-card" data-hero="valkyrie">
-            <div class="card-badge support-badge">SUPPORT</div>
-            <div class="card-avatar valkyrie-img">🪽</div>
-            <h3>VALKYRIE</h3>
-          </div>
-          <div class="hero-card" data-hero="aegis">
-            <div class="card-badge tank-badge">JUGGERNAUT</div>
-            <div class="card-avatar aegis-img">🛡️</div>
-            <h3>AEGIS</h3>
-          </div>
-          <div class="hero-card" data-hero="solaris">
-            <div class="card-badge elementalist-badge">ELEMENTALIST</div>
-            <div class="card-avatar solaris-img">☀️</div>
-            <h3>SOLARIS</h3>
-          </div>
-          <div class="hero-card" data-hero="zephyr">
-            <div class="card-badge duelist-badge">DUELIST</div>
-            <div class="card-avatar zephyr-img">🌀</div>
-            <h3>ZEPHYR</h3>
-          </div>
-          <div class="hero-card" data-hero="ignis">
-            <div class="card-badge elementalist-badge">ELEMENTALIST</div>
-            <div class="card-avatar ignis-img">🔥</div>
-            <h3>IGNIS</h3>
-          </div>
+        <div class="hero-grid nine-hero-grid">
+          <div class="hero-card active" data-hero="volt"><div class="card-badge duelist-badge">DUELIST</div><div class="card-avatar">⚡</div><h3>VOLT</h3></div>
+          <div class="hero-card" data-hero="chronos"><div class="card-badge controller-badge">CONTROLLER</div><div class="card-avatar">⌛</div><h3>CHRONOS</h3></div>
+          <div class="hero-card" data-hero="valkyrie"><div class="card-badge support-badge">SUPPORT</div><div class="card-avatar">🪽</div><h3>VALKYRIE</h3></div>
+          <div class="hero-card" data-hero="aegis"><div class="card-badge tank-badge">JUGGERNAUT</div><div class="card-avatar">🛡️</div><h3>AEGIS</h3></div>
+          <div class="hero-card" data-hero="solaris"><div class="card-badge elementalist-badge">ELEMENTALIST</div><div class="card-avatar">☀️</div><h3>SOLARIS</h3></div>
+          <div class="hero-card" data-hero="zephyr"><div class="card-badge duelist-badge">DUELIST</div><div class="card-avatar">🌀</div><h3>ZEPHYR</h3></div>
+          <div class="hero-card" data-hero="ignis"><div class="card-badge elementalist-badge">ELEMENTALIST</div><div class="card-avatar">🔥</div><h3>IGNIS</h3></div>
+          <div class="hero-card" data-hero="nyx"><div class="card-badge controller-badge">INFILTRATOR</div><div class="card-avatar">🌙</div><h3>NYX</h3></div>
+          <div class="hero-card" data-hero="titanus"><div class="card-badge tank-badge">HEAVY</div><div class="card-avatar">🤖</div><h3>TITANUS</h3></div>
         </div>
 
         <div class="modal-footer">
           <button id="btn-deploy" class="btn-primary-glow">DEPLOY TO MATCH</button>
           <div class="controls-hint">
-            <span>WASD: Move</span> | <span>LMB: Shoot</span> | <span>3: Knife</span> | <span>B: Shop</span> | <span>F: Inspect</span> | <span>C: Smoke</span> | <span>V: Flash</span> | <span>N: Combat Log</span>
+            <span>WASD: Move</span> | <span>LMB: Shoot</span> | <span>Enter: Chat</span> | <span>B: Shop</span> | <span>F: Inspect</span> | <span>Z: Ping</span>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Scoreboard Modal (Tab) -->
+    <!-- Scoreboard Modal -->
     <div id="scoreboard-modal" class="modal-overlay hidden">
       <div class="scoreboard-box glass-panel-heavy">
         <h2 class="sb-title">MATCH SCOREBOARD</h2>

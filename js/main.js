@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AETHERIA: COMPETITIVE HYPERSTRIKE - Phase 21-30 (100 Features Centurion Edition)
+   AETHERIA: COMPETITIVE HYPERSTRIKE - Main Controller with Chat & Texture Studio
    ========================================================================== */
 
 import { SoundFX } from './audio/soundFX.js';
@@ -7,6 +7,7 @@ import { GraphicsEngine } from './engine/graphics.js';
 import { MapEngine } from './engine/map.js';
 import { PhysicsEngine } from './engine/physics.js';
 import { VFXSFXEngine } from './engine/vfx_sfx_engine.js';
+import { TextureGenerator } from './engine/texture_generator.js';
 import { VoltHero } from './heroes/Volt.js';
 import { ChronosHero } from './heroes/Chronos.js';
 import { ValkyrieHero } from './heroes/Valkyrie.js';
@@ -91,6 +92,33 @@ class GameController {
 
     this.setupInputs();
     this.setupThemeMatrixSelect();
+    this.setupChatBox();
+  }
+
+  setupChatBox() {
+    const chatInput = document.getElementById('chat-input');
+    const chatLog = document.getElementById('chat-messages-log');
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Enter') {
+        if (document.activeElement === chatInput) {
+          const text = chatInput.value.trim();
+          if (text) {
+            const msgEl = document.createElement('div');
+            msgEl.className = 'chat-msg user-msg';
+            msgEl.innerText = `[ALL] PLAYER: ${text}`;
+            chatLog.appendChild(msgEl);
+            chatLog.scrollTop = chatLog.scrollHeight;
+            chatInput.value = '';
+          }
+          chatInput.blur();
+          if (this.matchState.roundActive) this.requestPointerLock();
+        } else {
+          document.exitPointerLock();
+          chatInput.focus();
+        }
+      }
+    });
   }
 
   setupThemeMatrixSelect() {
@@ -146,19 +174,19 @@ class GameController {
         return;
       }
 
-      if (e.code === 'KeyZ') { // Radar Ping Callout
+      if (e.code === 'KeyZ') {
         this.hud.showAnnouncement('TACTICAL PING MARKER', 'ENEMY SPOTTED AT B SITE');
         this.soundFX.playAbilitySound('warp');
         return;
       }
 
-      if (e.code === 'KeyP') { // Tactical Timeout Request
+      if (e.code === 'KeyP') {
         this.hud.showAnnouncement('TACTICAL TIMEOUT', '30 SECOND TIMEOUT REQUESTED');
         this.soundFX.playVictoryFanfare();
         return;
       }
 
-      if (e.code === 'F8') { // Free-Cam Spectator Mode
+      if (e.code === 'F8') {
         this.hud.showAnnouncement('SPECTATOR OBSERVER MODE', 'FREE-CAM OVERVIEW ENGAGED');
         document.exitPointerLock();
         return;
@@ -288,9 +316,9 @@ class GameController {
 
     this.botManager.respawnAllDead(this.map.spawnPoints.blue, this.map.spawnPoints.red);
 
-    this.hud.showAnnouncement(`ROUND ${this.matchState.currentRound} CENTURION 100`, '9 HERO OPERATIVE ROSTER | [Z] PING | [P] TIMEOUT | [F8] FREE-CAM');
+    this.hud.showAnnouncement(`ROUND ${this.matchState.currentRound} CHAT & TEXTURES`, 'PRESS [ENTER] TO CHAT | 9 HERO OPERATIVES');
     this.soundFX.playVictoryFanfare();
-    this.soundFX.speakVoice(`Round ${this.matchState.currentRound}. Centurion Edition Engaged.`);
+    this.soundFX.speakVoice(`Round ${this.matchState.currentRound}. In-Game Chat Active.`);
 
     setTimeout(() => {
       this.matchState.isBuyPhase = false;

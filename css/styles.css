@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AETHERIA: COMPETITIVE HYPERSTRIKE - 50 Upgrades Styling (Phases 11-20)
+   AETHERIA: COMPETITIVE HYPERSTRIKE - Chat Box & 9-Hero Grid Styling
    ========================================================================== */
 
 :root {
@@ -24,6 +24,16 @@ html, body { width: 100%; height: 100%; overflow: hidden; background-color: var(
 
 .glass-panel { background: var(--panel-obsidian); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border: 1px solid var(--border-gold); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6); border-radius: 8px; }
 .glass-panel-heavy { background: rgba(5, 7, 12, 0.92); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); border: 1px solid rgba(255, 215, 0, 0.4); box-shadow: 0 12px 48px 0 rgba(0, 0, 0, 0.85); border-radius: 12px; }
+
+/* IN-GAME CHAT BOX SYSTEM */
+#chat-box-container { position: absolute; bottom: 130px; left: 20px; width: 300px; height: 160px; display: flex; flex-direction: column; justify-content: space-between; padding: 10px; pointer-events: auto; }
+#chat-messages-log { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; height: 110px; font-size: 0.85rem; }
+.chat-msg { word-wrap: break-word; line-height: 1.2; }
+.system-msg { color: var(--neon-gold); font-weight: 700; }
+.bot-msg { color: var(--team-blue); }
+.user-msg { color: var(--neon-cyan); font-weight: 700; }
+
+#chat-input { background: rgba(0, 0, 0, 0.7); border: 1px solid var(--neon-cyan); color: #fff; font-family: var(--font-body); font-size: 0.85rem; padding: 4px 8px; border-radius: 4px; outline: none; }
 
 /* RADAR MINIMAP */
 #minimap-container { position: absolute; top: 20px; left: 20px; width: 150px; height: 165px; display: flex; flex-direction: column; align-items: center; padding: 6px; pointer-events: auto; }
@@ -71,25 +81,10 @@ html, body { width: 100%; height: 100%; overflow: hidden; background-color: var(
 /* KILLFEED & DAMAGE NUMBERS */
 #killfeed-container { position: absolute; top: 20px; right: 20px; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
 .killfeed-item { display: flex; align-items: center; gap: 10px; padding: 6px 14px; background: rgba(5, 7, 12, 0.85); border: 1px solid rgba(255, 215, 0, 0.2); border-radius: 4px; font-weight: 700; font-size: 0.9rem; animation: slideInRight 0.3s ease-out; }
-.kf-killer-blue { color: var(--team-blue); }
-.kf-killer-red { color: var(--team-red); }
-.kf-victim-blue { color: var(--team-blue); }
-.kf-victim-red { color: var(--team-red); }
-.kf-weapon { color: var(--neon-gold); font-size: 0.8rem; }
-
-@keyframes slideInRight {
-  from { transform: translateX(50px); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
-}
 
 #announcement-banner { position: absolute; top: 28%; left: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
 #announcement-title { font-family: var(--font-title); font-size: 3rem; font-weight: 900; color: #fff; text-shadow: 0 0 20px var(--neon-gold), 0 0 40px var(--neon-gold); }
 #announcement-subtitle { font-size: 1.3rem; color: var(--neon-cyan); margin-top: 6px; }
-
-#potg-banner { position: absolute; top: 20%; left: 50%; transform: translateX(-50%); text-align: center; background: rgba(5, 7, 12, 0.9); border: 2px solid var(--neon-gold); padding: 16px 40px; border-radius: 8px; box-shadow: 0 0 30px var(--neon-gold); }
-.potg-header { font-family: var(--font-title); font-size: 1rem; color: var(--neon-gold); }
-.potg-player { font-family: var(--font-title); font-size: 2.2rem; font-weight: 900; color: #fff; }
-.potg-sub { font-size: 0.85rem; color: var(--neon-cyan); }
 
 #damage-numbers-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
 .dmg-num { position: absolute; font-family: var(--font-title); font-weight: 900; font-size: 1.4rem; color: #ffffff; text-shadow: 0 0 8px #000; animation: floatUpDmg 0.75s ease-out forwards; }
@@ -127,7 +122,6 @@ html, body { width: 100%; height: 100%; overflow: hidden; background-color: var(
 .key-badge { font-family: var(--font-title); font-size: 0.75rem; background: rgba(255, 255, 255, 0.2); padding: 2px 6px; border-radius: 3px; font-weight: 800; margin-top: 2px; }
 
 .ult-ready-glow { position: absolute; top: -10px; font-family: var(--font-title); font-weight: 900; font-size: 0.7rem; background: var(--neon-gold); color: #000; padding: 2px 8px; border-radius: 10px; box-shadow: 0 0 12px var(--neon-gold); animation: pulseReady 1s infinite alternate; }
-@keyframes pulseReady { from { transform: scale(1); } to { transform: scale(1.15); } }
 
 .right-section { display: flex; align-items: center; gap: 20px; }
 .abilities-group { display: flex; gap: 12px; }
@@ -145,7 +139,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; background-color: var(
 .ammo-num { font-family: var(--font-title); font-weight: 900; font-size: 1.8rem; color: var(--neon-gold); }
 .ammo-sub { font-size: 0.65rem; color: var(--neon-green); letter-spacing: 1px; }
 
-/* BUY SHOP & 7-HERO GRID */
+/* BUY SHOP & 9-HERO GRID */
 .shop-box { width: 90%; max-width: 900px; padding: 30px; display: flex; flex-direction: column; gap: 16px; }
 .shop-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.15); padding-bottom: 12px; }
 .shop-header h2 { font-family: var(--font-title); color: var(--neon-gold); }
@@ -161,7 +155,6 @@ html, body { width: 100%; height: 100%; overflow: hidden; background-color: var(
 
 .shop-item-card { background: rgba(15, 20, 30, 0.7); border: 1px solid rgba(255, 215, 0, 0.3); border-radius: 6px; padding: 12px; margin-bottom: 8px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s ease; }
 .shop-item-card:hover { border-color: var(--neon-gold); background: rgba(30, 40, 60, 0.9); transform: translateX(4px); }
-.shop-item-card.bought { border-color: var(--neon-green); background: rgba(0, 255, 136, 0.2); }
 
 .item-name { font-family: var(--font-title); font-size: 0.85rem; font-weight: 700; }
 .item-cost { font-size: 0.8rem; color: var(--neon-gold); font-weight: 800; }
@@ -170,30 +163,29 @@ html, body { width: 100%; height: 100%; overflow: hidden; background-color: var(
 .modal-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(3, 4, 7, 0.85); display: flex; align-items: center; justify-content: center; z-index: 100; pointer-events: auto; }
 .hidden { display: none !important; }
 
-.hero-select-box { width: 95%; max-width: 1250px; padding: 32px; display: flex; flex-direction: column; gap: 20px; }
+.hero-select-box { width: 95%; max-width: 1300px; padding: 32px; display: flex; flex-direction: column; gap: 20px; }
 .modal-header { text-align: center; }
 .logo-title { font-family: var(--font-title); font-weight: 900; font-size: 2.8rem; letter-spacing: 4px; color: #fff; }
 .logo-sub { color: var(--neon-gold); text-shadow: 0 0 16px var(--neon-gold); }
 .modal-subtitle { font-size: 1.1rem; letter-spacing: 3px; color: var(--neon-cyan); margin-top: 4px; }
 
-.hero-grid.seven-hero-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; }
+.hero-grid.nine-hero-grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 10px; }
 
-.hero-card { position: relative; background: rgba(15, 20, 32, 0.7); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 10px; padding: 14px 10px; display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: all 0.25s ease; }
+.hero-card { position: relative; background: rgba(15, 20, 32, 0.7); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 10px; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: all 0.25s ease; }
 .hero-card:hover, .hero-card.active { transform: translateY(-8px); border-color: var(--neon-gold); box-shadow: 0 10px 30px rgba(255, 215, 0, 0.25); background: rgba(25, 32, 50, 0.85); }
 
-.card-badge { position: absolute; top: 6px; right: 6px; font-family: var(--font-title); font-size: 0.55rem; font-weight: 800; padding: 2px 5px; border-radius: 3px; }
+.card-badge { position: absolute; top: 6px; right: 4px; font-family: var(--font-title); font-size: 0.5rem; font-weight: 800; padding: 1px 4px; border-radius: 3px; }
 .duelist-badge { background: #ff4466; color: #fff; }
 .controller-badge { background: #aa44ff; color: #fff; }
 .support-badge { background: #00ffaa; color: #000; }
 .tank-badge { background: #00aaff; color: #fff; }
 .elementalist-badge { background: #ffaa00; color: #000; }
 
-.card-avatar { font-size: 2.8rem; margin: 6px 0; }
-.hero-card h3 { font-family: var(--font-title); font-size: 1.1rem; font-weight: 800; color: var(--neon-gold); }
+.card-avatar { font-size: 2.4rem; margin: 6px 0; }
+.hero-card h3 { font-family: var(--font-title); font-size: 0.95rem; font-weight: 800; color: var(--neon-gold); }
 
 .modal-footer { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 10px; }
 .btn-primary-glow { font-family: var(--font-title); font-weight: 900; font-size: 1.3rem; letter-spacing: 2px; padding: 12px 48px; background: linear-gradient(135deg, var(--neon-gold), #ff8800); border: none; border-radius: 6px; color: #000; cursor: pointer; box-shadow: 0 0 24px rgba(255, 215, 0, 0.5); transition: all 0.2s ease; }
-.btn-primary-glow:hover { transform: scale(1.05); box-shadow: 0 0 40px rgba(255, 215, 0, 0.8); }
 
 .controls-hint { font-size: 0.9rem; color: #888; }
 .controls-hint span { color: var(--neon-cyan); }
