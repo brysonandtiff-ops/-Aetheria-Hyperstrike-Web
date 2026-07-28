@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AETHERIA: HYPERSTRIKE - Three.js Graphics Engine (Phase 2 Expanded)
+   AETHERIA: COMPETITIVE HYPERSTRIKE - Three.js Graphics Engine (Phase 6)
    ========================================================================== */
 
 export class GraphicsEngine {
@@ -12,6 +12,7 @@ export class GraphicsEngine {
     this.particles = [];
     this.rainParticles = [];
     this.dynamicEffects = [];
+    this.smokeDomes = [];
     this.lights = {};
     this.currentTheme = 'midnight';
 
@@ -74,7 +75,7 @@ export class GraphicsEngine {
       this.lights.dirLight.color.setHex(0x00f3ff);
       this.clearRainParticles();
       if (soundFX) soundFX.toggleRainSound(false);
-    } else { // midnight default
+    } else {
       this.scene.background = new THREE.Color(0x050507);
       this.scene.fog.color = new THREE.Color(0x050507);
       this.scene.fog.density = 0.015;
@@ -117,6 +118,22 @@ export class GraphicsEngine {
       if (pos[i] < 0) pos[i] = 30;
     }
     this.rainMesh.geometry.attributes.position.needsUpdate = true;
+  }
+
+  spawnSmokeDome(pos, radius = 6.0, duration = 15.0) {
+    const geom = new THREE.SphereGeometry(radius, 24, 24);
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0x223344,
+      transparent: true,
+      opacity: 0.85,
+      roughness: 0.9,
+      side: THREE.DoubleSide
+    });
+    const dome = new THREE.Mesh(geom, mat);
+    dome.position.copy(pos);
+    this.scene.add(dome);
+
+    this.smokeDomes.push({ mesh: dome, position: pos.clone(), radius: radius, life: duration });
   }
 
   onWindowResize() {
@@ -201,6 +218,17 @@ export class GraphicsEngine {
         eff.mesh.geometry.dispose();
         eff.mesh.material.dispose();
         this.dynamicEffects.splice(i, 1);
+      }
+    }
+
+    for (let i = this.smokeDomes.length - 1; i >= 0; i--) {
+      const s = this.smokeDomes[i];
+      s.life -= delta;
+      if (s.life <= 0) {
+        this.scene.remove(s.mesh);
+        s.mesh.geometry.dispose();
+        s.mesh.material.dispose();
+        this.smokeDomes.splice(i, 1);
       }
     }
 

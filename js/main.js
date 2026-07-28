@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AETHERIA: COMPETITIVE HYPERSTRIKE - Phase 5 Main Controller
+   AETHERIA: COMPETITIVE HYPERSTRIKE - Phase 6 Main Controller
    ========================================================================== */
 
 import { SoundFX } from './audio/soundFX.js';
@@ -130,9 +130,42 @@ class GameController {
         return;
       }
 
-      if (e.code === 'KeyF') { // Weapon Inspect Animation
+      if (e.code === 'KeyF') {
         this.physics.triggerWeaponInspect();
         this.soundFX.playHitmarker(false);
+        return;
+      }
+
+      if (e.code === 'KeyC') { // Smoke Grenade
+        const dir = this.physics.getForwardVector();
+        const smokePos = this.physics.position.clone().addScaledVector(dir, 15);
+        this.graphics.spawnSmokeDome(smokePos, 6.0, 15.0);
+        this.soundFX.playAbilitySound('blackhole');
+        this.hud.showAnnouncement('SMOKE ORB DEPLOYED', 'BLOCKING ENEMY LINE OF SIGHT');
+        return;
+      }
+
+      if (e.code === 'KeyV') { // Flashbang
+        const dir = this.physics.getForwardVector();
+        const flashPos = this.physics.position.clone().addScaledVector(dir, 12);
+        this.graphics.spawnShockwaveRing(flashPos, 0xffffff, 14);
+        this.soundFX.playHitmarker(true);
+        this.hud.showAnnouncement('FLASHBANG DETONATED', 'BLINDING ENEMIES IN RADIUS');
+        return;
+      }
+
+      if (e.code === 'KeyM') { // Map Editor Spawner
+        const dir = this.physics.getForwardVector();
+        const pillarPos = this.physics.position.clone().addScaledVector(dir, 6);
+        pillarPos.y = 4;
+
+        const pillarGeom = new THREE.BoxGeometry(3, 8, 3);
+        const pillarMat = new THREE.MeshStandardMaterial({ color: 0x00f3ff, wireframe: true });
+        const p = new THREE.Mesh(pillarGeom, pillarMat);
+        p.position.copy(pillarPos);
+        this.graphics.scene.add(p);
+        this.map.colliders.push(new THREE.Box3().setFromObject(p));
+        this.hud.showAnnouncement('MAP EDITOR', 'SPAWNED COVER PILLAR');
         return;
       }
 
@@ -223,7 +256,7 @@ class GameController {
 
     this.botManager.respawnAllDead(this.map.spawnPoints.blue, this.map.spawnPoints.red);
 
-    this.hud.showAnnouncement(`ROUND ${this.matchState.currentRound} BUY PHASE`, 'PRESS [B] TO BUY WEAPONS & SKINS | [F] INSPECT WEAPON');
+    this.hud.showAnnouncement(`ROUND ${this.matchState.currentRound} BUY PHASE`, 'PRESS [B] SHOP | [C] SMOKE | [V] FLASH | [M] MAP EDITOR');
     this.soundFX.playVictoryFanfare();
     this.soundFX.speakVoice(`Round ${this.matchState.currentRound}. Buy Phase.`);
 
@@ -346,7 +379,6 @@ class GameController {
       const isMoving = this.keysPressed['KeyW'] || this.keysPressed['KeyS'] || this.keysPressed['KeyA'] || this.keysPressed['KeyD'];
       this.physics.update(delta, this.keysPressed, isFlying);
 
-      // Send position via WebSocket multiplayer client
       this.multiplayer.sendMove(this.physics.position, this.physics.yaw);
 
       const warpTarget = this.map.checkTeleporters(this.physics.position);
