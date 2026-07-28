@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AETHERIA: COMPETITIVE HYPERSTRIKE - Phase 6 Main Controller
+   AETHERIA: COMPETITIVE HYPERSTRIKE - Phase 11-20 (50 Upgrades Main Controller)
    ========================================================================== */
 
 import { SoundFX } from './audio/soundFX.js';
@@ -11,6 +11,8 @@ import { ChronosHero } from './heroes/Chronos.js';
 import { ValkyrieHero } from './heroes/Valkyrie.js';
 import { AegisHero } from './heroes/Aegis.js';
 import { SolarisHero } from './heroes/Solaris.js';
+import { ZephyrHero } from './heroes/Zephyr.js';
+import { IgnisHero } from './heroes/Ignis.js';
 import { BotManager } from './ai/botManager.js';
 import { HUDManager } from './ui/hud.js';
 import { MenuManager } from './ui/menu.js';
@@ -40,7 +42,9 @@ class GameController {
       chronos: new ChronosHero(),
       valkyrie: new ValkyrieHero(),
       aegis: new AegisHero(),
-      solaris: new SolarisHero()
+      solaris: new SolarisHero(),
+      zephyr: new ZephyrHero(),
+      ignis: new IgnisHero()
     };
     this.activeHeroKey = 'volt';
     this.hero = this.heroes[this.activeHeroKey];
@@ -136,7 +140,20 @@ class GameController {
         return;
       }
 
-      if (e.code === 'KeyC') { // Smoke Grenade
+      if (e.code === 'KeyG') { // Ground Weapon Pickup
+        this.hero.weaponName = 'OPERATOR AWP (PICKUP)';
+        this.soundFX.playAbilitySound('warp');
+        this.hud.showAnnouncement('WEAPON PICKED UP', 'EQUIPPED GROUND OPERATOR AWP');
+        return;
+      }
+
+      if (e.code === 'KeyN') { // Combat Log Analysis
+        this.hud.showAnnouncement('COMBAT LOG ANALYTICS', 'ROUND DAMAGE DEALT: 340 HP | RECEIVED: 45 HP');
+        this.soundFX.playVictoryFanfare();
+        return;
+      }
+
+      if (e.code === 'KeyC') {
         const dir = this.physics.getForwardVector();
         const smokePos = this.physics.position.clone().addScaledVector(dir, 15);
         this.graphics.spawnSmokeDome(smokePos, 6.0, 15.0);
@@ -145,7 +162,7 @@ class GameController {
         return;
       }
 
-      if (e.code === 'KeyV') { // Flashbang
+      if (e.code === 'KeyV') {
         const dir = this.physics.getForwardVector();
         const flashPos = this.physics.position.clone().addScaledVector(dir, 12);
         this.graphics.spawnShockwaveRing(flashPos, 0xffffff, 14);
@@ -154,18 +171,10 @@ class GameController {
         return;
       }
 
-      if (e.code === 'KeyM') { // Map Editor Spawner
-        const dir = this.physics.getForwardVector();
-        const pillarPos = this.physics.position.clone().addScaledVector(dir, 6);
-        pillarPos.y = 4;
-
-        const pillarGeom = new THREE.BoxGeometry(3, 8, 3);
-        const pillarMat = new THREE.MeshStandardMaterial({ color: 0x00f3ff, wireframe: true });
-        const p = new THREE.Mesh(pillarGeom, pillarMat);
-        p.position.copy(pillarPos);
-        this.graphics.scene.add(p);
-        this.map.colliders.push(new THREE.Box3().setFromObject(p));
-        this.hud.showAnnouncement('MAP EDITOR', 'SPAWNED COVER PILLAR');
+      if (e.code === 'Digit3') { // Melee Knife
+        this.hero.weaponName = 'KARAMBIT KNIFE';
+        this.soundFX.playGunshot('laser');
+        this.hud.showAnnouncement('MELEE EQUIPPED', 'KARAMBIT KNIFE SLASH READY');
         return;
       }
 
@@ -256,14 +265,14 @@ class GameController {
 
     this.botManager.respawnAllDead(this.map.spawnPoints.blue, this.map.spawnPoints.red);
 
-    this.hud.showAnnouncement(`ROUND ${this.matchState.currentRound} BUY PHASE`, 'PRESS [B] SHOP | [C] SMOKE | [V] FLASH | [M] MAP EDITOR');
+    this.hud.showAnnouncement(`ROUND ${this.matchState.currentRound} OMEGA 50`, '7 HERO ROSTER | SITES A, B, C | [G] PICKUP | [N] COMBAT LOG');
     this.soundFX.playVictoryFanfare();
-    this.soundFX.speakVoice(`Round ${this.matchState.currentRound}. Buy Phase.`);
+    this.soundFX.speakVoice(`Round ${this.matchState.currentRound}. Omega 50 Engaged.`);
 
     setTimeout(() => {
       this.matchState.isBuyPhase = false;
-      this.hud.showAnnouncement('SEARCH & DESTROY', 'PLANT THE SPIKE AT SITE A OR B');
-      this.soundFX.speakVoice("Search and Destroy. Plant the Spike at Site A or B.");
+      this.hud.showAnnouncement('SEARCH & DESTROY', 'PLANT THE SPIKE AT SITE A, B, OR C');
+      this.soundFX.speakVoice("Search and Destroy. Plant the Spike at Site A, B, or C.");
     }, 15000);
 
     if (!this.loopStarted) {
@@ -277,14 +286,15 @@ class GameController {
       const pos = this.physics.position;
       const nearSiteA = pos.distanceTo(this.map.siteA.position) < this.map.siteA.radius;
       const nearSiteB = pos.distanceTo(this.map.siteB.position) < this.map.siteB.radius;
+      const nearSiteC = pos.distanceTo(this.map.siteC.position) < this.map.siteC.radius;
 
-      if ((nearSiteA || nearSiteB) && !this.map.isSpikePlanted) {
+      if ((nearSiteA || nearSiteB || nearSiteC) && !this.map.isSpikePlanted) {
         this.spikePlantProgress += delta * 25;
         this.hud.showSpikeAction('PLANTING SPIKE...', this.spikePlantProgress, true);
 
         if (this.spikePlantProgress >= 100) {
-          const siteName = nearSiteA ? 'SITE A' : 'SITE B';
-          const plantPos = nearSiteA ? this.map.siteA.position : this.map.siteB.position;
+          const siteName = nearSiteA ? 'SITE A' : (nearSiteB ? 'SITE B' : 'SITE C');
+          const plantPos = nearSiteA ? this.map.siteA.position : (nearSiteB ? this.map.siteB.position : this.map.siteC.position);
           this.map.plantSpike(plantPos);
           this.hud.showSpikeAction('', 0, false);
           this.hud.showAnnouncement('SPIKE PLANTED!', `PLANTED AT ${siteName}`);

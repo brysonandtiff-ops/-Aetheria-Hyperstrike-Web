@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AETHERIA: COMPETITIVE HYPERSTRIKE - OMEGA UNBOUND</title>
+  <title>AETHERIA: COMPETITIVE HYPERSTRIKE - OMEGA 50 EDITION</title>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,17 +39,19 @@
       </div>
       
       <div id="match-objective">
-        <div class="objective-header" id="objective-status-text">SEARCH & DESTROY</div>
+        <div class="objective-header" id="objective-status-text">SEARCH & DESTROY (3 SITES)</div>
         <div id="round-timer-display" class="timer-num">1:45</div>
         <div id="round-indicator" class="round-text">ROUND 1 / 12 (BUY PHASE)</div>
       </div>
 
       <div class="theme-matrix-container">
-        <label for="theme-select" class="matrix-label">MAP MATRIX:</label>
+        <label for="theme-select" class="matrix-label">LIGHTING MATRIX:</label>
         <select id="theme-select" class="matrix-select">
           <option value="midnight">MIDNIGHT OBSIDIAN</option>
           <option value="monsoon">MONSOON RAIN 🌧️</option>
           <option value="blueprint">INDIGO BLUEPRINT 📐</option>
+          <option value="aged_copper">AGED COPPER 🔴</option>
+          <option value="sacred_parchment">SACRED PARCHMENT 📜</option>
         </select>
       </div>
 
@@ -68,7 +70,7 @@
     <!-- Announcement Banner -->
     <div id="announcement-banner" class="hidden">
       <div id="announcement-title">BUY PHASE</div>
-      <div id="announcement-subtitle">PRESS [B] TO BUY WEAPONS & SKINS</div>
+      <div id="announcement-subtitle">PRESS [B] SHOP | [C] SMOKE | [V] FLASH | [G] PICKUP WEAPON</div>
     </div>
 
     <!-- Spike Plant / Defuse Progress Bar -->
@@ -152,7 +154,7 @@
     <div id="buy-shop-modal" class="modal-overlay hidden">
       <div class="shop-box glass-panel-heavy">
         <div class="shop-header">
-          <h2>BUY MENU & LASER SKINS</h2>
+          <h2>BUY MENU & RECOIL PATTERN STUDIO</h2>
           <div class="credits-badge">CREDITS: <span id="shop-credits-num">$800</span></div>
         </div>
 
@@ -166,10 +168,14 @@
 
         <div class="shop-grid">
           <div class="shop-column">
-            <h3>PISTOLS</h3>
+            <h3>PISTOLS & MELEE</h3>
             <div class="shop-item-card" data-item="classic" data-cost="0">
               <div class="item-name">CLASSIC PISTOL</div>
               <div class="item-cost">FREE</div>
+            </div>
+            <div class="shop-item-card" data-item="karambit" data-cost="500">
+              <div class="item-name">KARAMBIT KNIFE [3]</div>
+              <div class="item-cost">$500</div>
             </div>
             <div class="shop-item-card" data-item="sheriff" data-cost="800">
               <div class="item-name">SHERIFF / DEAGLE</div>
@@ -203,6 +209,10 @@
               <div class="item-name">HEAVY ARMOR (+50 HP)</div>
               <div class="item-cost">$1000</div>
             </div>
+            <div class="shop-item-card" data-item="defuse_kit" data-cost="400">
+              <div class="item-name">DEFUSE KIT (3.5s DEFUSE)</div>
+              <div class="item-cost">$400</div>
+            </div>
             <div class="shop-item-card" data-item="smoke_orb" data-cost="200">
               <div class="item-name">SMOKE ORB GRENADE</div>
               <div class="item-cost">$200</div>
@@ -214,51 +224,56 @@
       </div>
     </div>
 
-    <!-- Start / Hero Select Screen Overlay -->
+    <!-- Start / 7-Hero Select Screen Overlay -->
     <div id="hero-select-modal" class="modal-overlay">
       <div class="hero-select-box glass-panel-heavy">
         <div class="modal-header">
-          <h1 class="logo-title">AETHERIA <span class="logo-sub">HYPERSTRIKE OMEGA</span></h1>
-          <p class="modal-subtitle">TACTICAL COMPETITIVE FPS</p>
+          <h1 class="logo-title">AETHERIA <span class="logo-sub">HYPERSTRIKE 50 OMEGA</span></h1>
+          <p class="modal-subtitle">7 HERO OPERATIVE ROSTER</p>
         </div>
 
-        <div class="hero-grid five-hero-grid">
+        <div class="hero-grid seven-hero-grid">
           <div class="hero-card active" data-hero="volt">
             <div class="card-badge duelist-badge">DUELIST</div>
             <div class="card-avatar volt-img">⚡</div>
             <h3>VOLT</h3>
-            <p class="card-role">Kinetic Assassin</p>
           </div>
           <div class="hero-card" data-hero="chronos">
             <div class="card-badge controller-badge">CONTROLLER</div>
             <div class="card-avatar chronos-img">⌛</div>
             <h3>CHRONOS</h3>
-            <p class="card-role">Spatial Strategist</p>
           </div>
           <div class="hero-card" data-hero="valkyrie">
             <div class="card-badge support-badge">SUPPORT</div>
             <div class="card-avatar valkyrie-img">🪽</div>
-            <h3>VALKYRIE PRIME</h3>
-            <p class="card-role">Bio-Photonic Medic</p>
+            <h3>VALKYRIE</h3>
           </div>
           <div class="hero-card" data-hero="aegis">
             <div class="card-badge tank-badge">JUGGERNAUT</div>
             <div class="card-avatar aegis-img">🛡️</div>
-            <h3>AEGIS-PRIME</h3>
-            <p class="card-role">Fortress Vanguard</p>
+            <h3>AEGIS</h3>
           </div>
           <div class="hero-card" data-hero="solaris">
             <div class="card-badge elementalist-badge">ELEMENTALIST</div>
             <div class="card-avatar solaris-img">☀️</div>
             <h3>SOLARIS</h3>
-            <p class="card-role">Radiant Manipulator</p>
+          </div>
+          <div class="hero-card" data-hero="zephyr">
+            <div class="card-badge duelist-badge">DUELIST</div>
+            <div class="card-avatar zephyr-img">🌀</div>
+            <h3>ZEPHYR</h3>
+          </div>
+          <div class="hero-card" data-hero="ignis">
+            <div class="card-badge elementalist-badge">ELEMENTALIST</div>
+            <div class="card-avatar ignis-img">🔥</div>
+            <h3>IGNIS</h3>
           </div>
         </div>
 
         <div class="modal-footer">
           <button id="btn-deploy" class="btn-primary-glow">DEPLOY TO MATCH</button>
           <div class="controls-hint">
-            <span>WASD: Move</span> | <span>MOUSE: Aim</span> | <span>LMB: Primary Shoot</span> | <span>B: Buy Menu</span> | <span>E: Plant/Defuse</span> | <span>TAB: Scoreboard</span>
+            <span>WASD: Move</span> | <span>LMB: Shoot</span> | <span>3: Knife</span> | <span>B: Shop</span> | <span>F: Inspect</span> | <span>C: Smoke</span> | <span>V: Flash</span> | <span>N: Combat Log</span>
           </div>
         </div>
       </div>
