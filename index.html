@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AETHERIA: COMPETITIVE HYPERSTRIKE - CENTURION EDITION</title>
+  <title>AETHERIA: HYPERSTRIKE - AAA TITLE MENU EDITION</title>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,6 +15,68 @@
 
   <div id="ui-layer">
     
+    <!-- FULL CINEMATIC MAIN MENU TITLE SCREEN -->
+    <div id="main-menu-screen" class="full-screen-menu">
+      <div class="menu-background-overlay"></div>
+      <div class="menu-content-container glass-panel-heavy">
+        <div class="menu-header">
+          <h1 class="main-logo-title">AETHERIA <span class="gold-glow">HYPERSTRIKE</span></h1>
+          <p class="main-logo-sub">TACTICAL 5v5 ESPORTS HERO SHOOTER</p>
+        </div>
+
+        <div class="main-menu-nav">
+          <button id="btn-menu-play" class="btn-menu-primary">⚔️ PLAY COMPETITIVE MATCH</button>
+          <button id="btn-menu-heroes" class="btn-menu-secondary">🥷 HEROES GALLERY (9 OPERATIVES)</button>
+          <button id="btn-menu-shop" class="btn-menu-secondary">🛒 BUY SHOP & WEAPON TEXTURES</button>
+          <button id="btn-menu-ranked" class="btn-menu-secondary">🏆 RANKED LEADERBOARD (GOLD 50 RR)</button>
+        </div>
+
+        <div class="menu-footer-info">
+          <span>VERSION 10.0 CENTURION OMEGA</span> | <span>ENGINE: THREE.JS + GODOT 4</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- HEROES GALLERY INSPECTOR SCREEN -->
+    <div id="heroes-gallery-modal" class="modal-overlay hidden">
+      <div class="gallery-box glass-panel-heavy">
+        <div class="gallery-header">
+          <h2>HERO OPERATIVES DOSSIER</h2>
+          <button id="btn-close-gallery" class="btn-close-modal">✖ CLOSE</button>
+        </div>
+
+        <div class="gallery-body">
+          <div class="gallery-grid 9-hero-grid">
+            <div class="gallery-card active" data-hero="volt"><span class="g-avatar">⚡</span><h4>VOLT</h4><p>DUELIST</p></div>
+            <div class="gallery-card" data-hero="chronos"><span class="g-avatar">⌛</span><h4>CHRONOS</h4><p>CONTROLLER</p></div>
+            <div class="gallery-card" data-hero="valkyrie"><span class="g-avatar">🪽</span><h4>VALKYRIE</h4><p>SUPPORT</p></div>
+            <div class="gallery-card" data-hero="aegis"><span class="g-avatar">🛡️</span><h4>AEGIS</h4><p>JUGGERNAUT</p></div>
+            <div class="gallery-card" data-hero="solaris"><span class="g-avatar">☀️</span><h4>SOLARIS</h4><p>ELEMENTALIST</p></div>
+            <div class="gallery-card" data-hero="zephyr"><span class="g-avatar">🌀</span><h4>ZEPHYR</h4><p>DUELIST</p></div>
+            <div class="gallery-card" data-hero="ignis"><span class="g-avatar">🔥</span><h4>IGNIS</h4><p>ELEMENTALIST</p></div>
+            <div class="gallery-card" data-hero="nyx"><span class="g-avatar">🌙</span><h4>NYX</h4><p>INFILTRATOR</p></div>
+            <div class="gallery-card" data-hero="titanus"><span class="g-avatar">🤖</span><h4>TITANUS</h4><p>HEAVY</p></div>
+          </div>
+
+          <div class="gallery-dossier-panel glass-panel">
+            <h3 id="dossier-name">VOLT</h3>
+            <div class="dossier-role" id="dossier-role">ROLE: DUELIST</div>
+            <div class="dossier-stats">
+              <div>HEALTH: <span id="dossier-hp">200 HP</span></div>
+              <div>SHIELD: <span id="dossier-shield">25 HP</span></div>
+              <div>WEAPON: <span id="dossier-weapon">PLASMA KATANA</span></div>
+            </div>
+            <div class="dossier-abilities">
+              <h4>SPECIAL ABILITIES & ULTIMATE</h4>
+              <p><strong>[SHIFT] PHASE WARP:</strong> Teleports forward 14m through physical obstacles.</p>
+              <p><strong>[E] ARC SHURIKEN:</strong> Throws kinetic plasma blade dealing 60 DMG.</p>
+              <p><strong>[Q] OVERCLOCK BLADE DANCE:</strong> 100% Attack Speed + 2.0x Move Speed + 95 DMG Slashes!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Tactical Minimap Radar -->
     <div id="minimap-container" class="glass-panel">
       <canvas id="minimap-canvas" width="140" height="140"></canvas>
@@ -229,12 +291,12 @@
       </div>
     </div>
 
-    <!-- Start / 9-Hero Select Screen Overlay -->
-    <div id="hero-select-modal" class="modal-overlay">
+    <!-- Match Deploy Hero Selection Modal -->
+    <div id="hero-select-modal" class="modal-overlay hidden">
       <div class="hero-select-box glass-panel-heavy">
         <div class="modal-header">
           <h1 class="logo-title">AETHERIA <span class="logo-sub">HYPERSTRIKE CENTURION</span></h1>
-          <p class="modal-subtitle">9 HERO OPERATIVE ROSTER & SPECIAL MOVES</p>
+          <p class="modal-subtitle">SELECT YOUR OPERATIVE FOR COMBAT</p>
         </div>
 
         <div class="hero-grid nine-hero-grid">

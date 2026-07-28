@@ -1,54 +1,131 @@
 /* ==========================================================================
-   AETHERIA: HYPERSTRIKE - Menu & Scoreboard UI Controller
+   AETHERIA: COMPETITIVE HYPERSTRIKE - Menu & Heroes Gallery Manager
    ========================================================================== */
 
 export class MenuManager {
   constructor(onHeroSelectCallback, onDeployCallback) {
-    this.selectedHeroKey = 'volt';
+    this.onHeroSelect = onHeroSelectCallback;
+    this.onDeploy = onDeployCallback;
+    this.selectedHero = 'volt';
 
-    this.modal = document.getElementById('hero-select-modal');
-    this.cards = document.querySelectorAll('.hero-card');
-    this.btnDeploy = document.getElementById('btn-deploy');
-
+    this.mainMenuScreen = document.getElementById('main-menu-screen');
+    this.heroSelectModal = document.getElementById('hero-select-modal');
+    this.heroesGalleryModal = document.getElementById('heroes-gallery-modal');
     this.scoreboardModal = document.getElementById('scoreboard-modal');
-    this.blueTableBody = document.querySelector('#blue-team-table tbody');
-    this.redTableBody = document.querySelector('#red-team-table tbody');
+    this.clickToPlayModal = document.getElementById('click-to-play');
 
-    this.clickToPlay = document.getElementById('click-to-play');
-
-    this.setupListeners(onHeroSelectCallback, onDeployCallback);
+    this.setupListeners();
   }
 
-  setupListeners(onHeroSelectCallback, onDeployCallback) {
-    this.cards.forEach(card => {
+  setupListeners() {
+    // 1. Main Menu Buttons
+    const btnPlay = document.getElementById('btn-menu-play');
+    if (btnPlay) {
+      btnPlay.addEventListener('click', () => {
+        this.mainMenuScreen.classList.add('hidden');
+        this.heroSelectModal.classList.remove('hidden');
+      });
+    }
+
+    const btnHeroes = document.getElementById('btn-menu-heroes');
+    if (btnHeroes) {
+      btnHeroes.addEventListener('click', () => {
+        this.heroesGalleryModal.classList.remove('hidden');
+      });
+    }
+
+    const btnCloseGallery = document.getElementById('btn-close-gallery');
+    if (btnCloseGallery) {
+      btnCloseGallery.addEventListener('click', () => {
+        this.heroesGalleryModal.classList.add('hidden');
+      });
+    }
+
+    const btnDeploy = document.getElementById('btn-deploy');
+    if (btnDeploy) {
+      btnDeploy.addEventListener('click', () => {
+        this.heroSelectModal.classList.add('hidden');
+        this.onDeploy(this.selectedHero);
+      });
+    }
+
+    // 2. Hero Select Cards
+    const heroCards = document.querySelectorAll('#hero-select-modal .hero-card');
+    heroCards.forEach(card => {
       card.addEventListener('click', () => {
-        this.cards.forEach(c => c.classList.remove('active'));
+        heroCards.forEach(c => c.classList.remove('active'));
         card.classList.add('active');
-        this.selectedHeroKey = card.dataset.hero;
-        onHeroSelectCallback(this.selectedHeroKey);
+        this.selectedHero = card.dataset.hero;
+        this.onHeroSelect(this.selectedHero);
       });
     });
 
-    this.btnDeploy.addEventListener('click', () => {
-      this.modal.classList.add('hidden');
-      onDeployCallback(this.selectedHeroKey);
+    // 3. Gallery Cards
+    const galleryCards = document.querySelectorAll('.gallery-card');
+    galleryCards.forEach(card => {
+      card.addEventListener('click', () => {
+        galleryCards.forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        this.updateGalleryDossier(card.dataset.hero);
+      });
     });
   }
 
-  toggleScoreboard(show) {
-    if (show) {
-      this.scoreboardModal.classList.remove('hidden');
-    } else {
-      this.scoreboardModal.classList.add('hidden');
+  updateGalleryDossier(heroKey) {
+    const nameEl = document.getElementById('dossier-name');
+    const roleEl = document.getElementById('dossier-role');
+    const hpEl = document.getElementById('dossier-hp');
+    const shieldEl = document.getElementById('dossier-shield');
+    const weaponEl = document.getElementById('dossier-weapon');
+
+    if (heroKey === 'volt') {
+      nameEl.innerText = 'VOLT'; roleEl.innerText = 'ROLE: DUELIST';
+      hpEl.innerText = '200 HP'; shieldEl.innerText = '25 HP'; weaponEl.innerText = 'PLASMA KATANA';
+    } else if (heroKey === 'chronos') {
+      nameEl.innerText = 'CHRONOS'; roleEl.innerText = 'ROLE: CONTROLLER';
+      hpEl.innerText = '200 HP'; shieldEl.innerText = '50 HP'; weaponEl.innerText = 'TACHYON RIFLE';
+    } else if (heroKey === 'valkyrie') {
+      nameEl.innerText = 'VALKYRIE PRIME'; roleEl.innerText = 'ROLE: SUPPORT';
+      hpEl.innerText = '200 HP'; shieldEl.innerText = '25 HP'; weaponEl.innerText = 'PHOTON BLASTER';
+    } else if (heroKey === 'aegis') {
+      nameEl.innerText = 'AEGIS-PRIME'; roleEl.innerText = 'ROLE: JUGGERNAUT';
+      hpEl.innerText = '300 HP'; shieldEl.innerText = '100 HP'; weaponEl.innerText = 'ROCKET CANNON';
+    } else if (heroKey === 'solaris') {
+      nameEl.innerText = 'SOLARIS'; roleEl.innerText = 'ROLE: ELEMENTALIST';
+      hpEl.innerText = '200 HP'; shieldEl.innerText = '25 HP'; weaponEl.innerText = 'SUNFLARE BEAM';
+    } else if (heroKey === 'zephyr') {
+      nameEl.innerText = 'ZEPHYR'; roleEl.innerText = 'ROLE: DUELIST';
+      hpEl.innerText = '200 HP'; shieldEl.innerText = '25 HP'; weaponEl.innerText = 'WIND BLADE ARC';
+    } else if (heroKey === 'ignis') {
+      nameEl.innerText = 'IGNIS'; roleEl.innerText = 'ROLE: ELEMENTALIST';
+      hpEl.innerText = '250 HP'; shieldEl.innerText = '50 HP'; weaponEl.innerText = 'FLAMETHROWER BEAM';
+    } else if (heroKey === 'nyx') {
+      nameEl.innerText = 'NYX'; roleEl.innerText = 'ROLE: INFILTRATOR';
+      hpEl.innerText = '175 HP'; shieldEl.innerText = '25 HP'; weaponEl.innerText = 'VOID DAGGER';
+    } else if (heroKey === 'titanus') {
+      nameEl.innerText = 'TITANUS'; roleEl.innerText = 'ROLE: HEAVY';
+      hpEl.innerText = '350 HP'; shieldEl.innerText = '150 HP'; weaponEl.innerText = 'HEAVY GATLING CANNON';
     }
   }
 
+  toggleScoreboard(show) {
+    if (show) this.scoreboardModal.classList.remove('hidden');
+    else this.scoreboardModal.classList.add('hidden');
+  }
+
+  showClickToPlay(show) {
+    if (show) this.clickToPlayModal.classList.remove('hidden');
+    else this.clickToPlayModal.classList.add('hidden');
+  }
+
   updateScoreboard(playerState, botManager) {
-    // Populate Blue Team (Player + Blue AI Bots)
-    let blueHTML = `
+    const blueBody = document.querySelector('#blue-team-table tbody');
+    const redBody = document.querySelector('#red-team-table tbody');
+
+    blueBody.innerHTML = `
       <tr>
-        <td><strong>${playerState.hero.name}</strong></td>
-        <td>YOU (PLAYER)</td>
+        <td>${playerState.hero.name}</td>
+        <td>PLAYER (YOU)</td>
         <td>${playerState.kills}</td>
         <td>${playerState.deaths}</td>
         <td>${playerState.damage}</td>
@@ -56,42 +133,21 @@ export class MenuManager {
       </tr>
     `;
 
-    botManager.bots.filter(b => b.team === 'blue').forEach(bot => {
-      blueHTML += `
-        <tr>
-          <td>${bot.heroType.toUpperCase()}</td>
-          <td>BOT (${bot.id})</td>
-          <td>${bot.kills}</td>
-          <td>${bot.deaths}</td>
-          <td>${bot.damageDealt}</td>
-          <td>${bot.healingDealt}</td>
-        </tr>
-      `;
+    let redRows = '';
+    botManager.bots.forEach(bot => {
+      if (bot.team === 'red') {
+        redRows += `
+          <tr>
+            <td>${bot.heroType.toUpperCase()}</td>
+            <td>${bot.id}</td>
+            <td>${bot.kills}</td>
+            <td>${bot.deaths}</td>
+            <td>${bot.damage}</td>
+            <td>0</td>
+          </tr>
+        `;
+      }
     });
-    this.blueTableBody.innerHTML = blueHTML;
-
-    // Populate Red Team (Enemy AI Bots)
-    let redHTML = '';
-    botManager.bots.filter(b => b.team === 'red').forEach(bot => {
-      redHTML += `
-        <tr>
-          <td>${bot.heroType.toUpperCase()}</td>
-          <td>BOT (${bot.id})</td>
-          <td>${bot.kills}</td>
-          <td>${bot.deaths}</td>
-          <td>${bot.damageDealt}</td>
-          <td>${bot.healingDealt}</td>
-        </tr>
-      `;
-    });
-    this.redTableBody.innerHTML = redHTML;
-  }
-
-  showClickToPlay(show) {
-    if (show) {
-      this.clickToPlay.classList.remove('hidden');
-    } else {
-      this.clickToPlay.classList.add('hidden');
-    }
+    redBody.innerHTML = redRows;
   }
 }
