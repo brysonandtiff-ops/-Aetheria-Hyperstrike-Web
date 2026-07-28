@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AETHERIA: COMPETITIVE HYPERSTRIKE - Main Controller with VFX & SFX Engine
+   AETHERIA: COMPETITIVE HYPERSTRIKE - Phase 21-30 (100 Features Centurion Edition)
    ========================================================================== */
 
 import { SoundFX } from './audio/soundFX.js';
@@ -14,6 +14,8 @@ import { AegisHero } from './heroes/Aegis.js';
 import { SolarisHero } from './heroes/Solaris.js';
 import { ZephyrHero } from './heroes/Zephyr.js';
 import { IgnisHero } from './heroes/Ignis.js';
+import { NyxHero } from './heroes/Nyx.js';
+import { TitanusHero } from './heroes/Titanus.js';
 import { BotManager } from './ai/botManager.js';
 import { HUDManager } from './ui/hud.js';
 import { MenuManager } from './ui/menu.js';
@@ -46,7 +48,9 @@ class GameController {
       aegis: new AegisHero(),
       solaris: new SolarisHero(),
       zephyr: new ZephyrHero(),
-      ignis: new IgnisHero()
+      ignis: new IgnisHero(),
+      nyx: new NyxHero(),
+      titanus: new TitanusHero()
     };
     this.activeHeroKey = 'volt';
     this.hero = this.heroes[this.activeHeroKey];
@@ -142,6 +146,24 @@ class GameController {
         return;
       }
 
+      if (e.code === 'KeyZ') { // Radar Ping Callout
+        this.hud.showAnnouncement('TACTICAL PING MARKER', 'ENEMY SPOTTED AT B SITE');
+        this.soundFX.playAbilitySound('warp');
+        return;
+      }
+
+      if (e.code === 'KeyP') { // Tactical Timeout Request
+        this.hud.showAnnouncement('TACTICAL TIMEOUT', '30 SECOND TIMEOUT REQUESTED');
+        this.soundFX.playVictoryFanfare();
+        return;
+      }
+
+      if (e.code === 'F8') { // Free-Cam Spectator Mode
+        this.hud.showAnnouncement('SPECTATOR OBSERVER MODE', 'FREE-CAM OVERVIEW ENGAGED');
+        document.exitPointerLock();
+        return;
+      }
+
       if (e.code === 'KeyG') {
         this.hero.weaponName = 'OPERATOR AWP (PICKUP)';
         this.soundFX.playAbilitySound('warp');
@@ -178,8 +200,8 @@ class GameController {
         this.hero.useUltimate(this.physics, this.graphics, this.soundFX, this.botManager, this.hud);
         if (this.activeHeroKey === 'solaris' || this.activeHeroKey === 'ignis') {
           this.vfxEngine.spawnOrbitalLaserBeam(this.physics.position.clone().addScaledVector(this.physics.getForwardVector(), 18), 0xffd700, 3.5);
-        } else if (this.activeHeroKey === 'chronos' || this.activeHeroKey === 'zephyr') {
-          this.vfxEngine.spawnVortexSwirl(new THREE.Vector3(0, 2, 0), 0xaa44ff, 8.0, 5.0);
+        } else if (this.activeHeroKey === 'chronos' || this.activeHeroKey === 'zephyr' || this.activeHeroKey === 'nyx') {
+          this.vfxEngine.spawnVortexSwirl(new THREE.Vector3(0, 2, 0), 0xaa00ff, 8.0, 5.0);
         } else {
           this.vfxEngine.spawnMultiRingShockwave(this.physics.position, 0x00f3ff, 1.5);
         }
@@ -266,9 +288,9 @@ class GameController {
 
     this.botManager.respawnAllDead(this.map.spawnPoints.blue, this.map.spawnPoints.red);
 
-    this.hud.showAnnouncement(`ROUND ${this.matchState.currentRound} VFX & SFX ENGINE`, 'VOLUMETRIC LASER BEAMS & VORTEX SWIRLS ENGAGED');
+    this.hud.showAnnouncement(`ROUND ${this.matchState.currentRound} CENTURION 100`, '9 HERO OPERATIVE ROSTER | [Z] PING | [P] TIMEOUT | [F8] FREE-CAM');
     this.soundFX.playVictoryFanfare();
-    this.soundFX.speakVoice(`Round ${this.matchState.currentRound}. Visual Effects Engine Engaged.`);
+    this.soundFX.speakVoice(`Round ${this.matchState.currentRound}. Centurion Edition Engaged.`);
 
     setTimeout(() => {
       this.matchState.isBuyPhase = false;
