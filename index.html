@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AETHERIA: COMPETITIVE HYPERSTRIKE - OMEGA UNBOUND</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <div id="ui-layer">
+    
+    <!-- Tactical Minimap Radar (Top Left) -->
+    <div id="minimap-container" class="glass-panel">
+      <canvas id="minimap-canvas" width="140" height="140"></canvas>
+      <div class="minimap-label">RADAR SCAN</div>
+    </div>
+
+    <!-- Crosshair -->
+    <div id="crosshair" class="crosshair-standard">
+      <div class="ch-dot"></div>
+      <div class="ch-line top"></div>
+      <div class="ch-line bottom"></div>
+      <div class="ch-line left"></div>
+      <div class="ch-line right"></div>
+      <div id="hitmarker"></div>
+    </div>
+
+    <!-- Top Bar -->
+    <div id="top-bar" class="glass-panel">
+      <div class="team-score blue-team">
+        <span class="team-name">ATTACKERS</span>
+        <span id="blue-score" class="score-num">0</span>
+      </div>
+      
+      <div id="match-objective">
+        <div class="objective-header" id="objective-status-text">SEARCH & DESTROY</div>
+        <div id="round-timer-display" class="timer-num">1:45</div>
+        <div id="round-indicator" class="round-text">ROUND 1 / 12 (BUY PHASE)</div>
+      </div>
+
+      <div class="theme-matrix-container">
+        <label for="theme-select" class="matrix-label">MAP MATRIX:</label>
+        <select id="theme-select" class="matrix-select">
+          <option value="midnight">MIDNIGHT OBSIDIAN</option>
+          <option value="monsoon">MONSOON RAIN 🌧️</option>
+          <option value="blueprint">INDIGO BLUEPRINT 📐</option>
+        </select>
+      </div>
+
+      <div class="team-score red-team">
+        <span id="red-score" class="score-num">0</span>
+        <span class="team-name">DEFENDERS</span>
+      </div>
+    </div>
+
+    <!-- Killfeed Container -->
+    <div id="killfeed-container"></div>
+
+    <!-- Damage Numbers Layer -->
+    <div id="damage-numbers-layer"></div>
+
+    <!-- Announcement Banner -->
+    <div id="announcement-banner" class="hidden">
+      <div id="announcement-title">BUY PHASE</div>
+      <div id="announcement-subtitle">PRESS [B] TO BUY WEAPONS & SKINS</div>
+    </div>
+
+    <!-- Spike Plant / Defuse Progress Bar -->
+    <div id="spike-action-bar-container" class="hidden">
+      <div id="spike-action-label">PLANTING SPIKE...</div>
+      <div class="spike-bar-bg">
+        <div id="spike-bar-fill" class="spike-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- POTG Replay Banner -->
+    <div id="potg-banner" class="hidden">
+      <div class="potg-header">PLAY OF THE MATCH</div>
+      <div id="potg-player-name" class="potg-player">PLAYER (VANDAL 1-TAP)</div>
+      <div class="potg-sub">CS2 / VALORANT REPLAY</div>
+    </div>
+
+    <!-- Bottom HUD -->
+    <div id="bottom-hud">
+      <div class="hud-section left-section glass-panel">
+        <div class="hero-portrait-frame">
+          <div id="hero-portrait" class="hero-avatar volt-avatar">⚡</div>
+          <div id="hero-class-tag" class="class-tag">AGENT</div>
+        </div>
+        <div class="health-container">
+          <div class="hero-name-label" id="hud-hero-name">VOLT</div>
+          <div class="health-bar-bg">
+            <div id="health-bar-fill" class="health-fill" style="width: 100%;"></div>
+            <div id="shield-bar-fill" class="shield-fill" style="width: 0%;"></div>
+          </div>
+          <div class="health-num-label">
+            <span id="hp-current">100</span> / <span id="hp-max">150</span> HP
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-section center-section">
+        <div id="ult-container" class="ult-wheel-frame glass-panel">
+          <svg class="ult-svg" viewBox="0 0 100 100">
+            <circle class="ult-bg-circle" cx="50" cy="50" r="42"></circle>
+            <circle id="ult-progress-circle" class="ult-progress-circle" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="264"></circle>
+          </svg>
+          <div class="ult-content">
+            <div id="ult-percent" class="ult-percent-text">0%</div>
+            <div id="ult-key-badge" class="key-badge">Q</div>
+          </div>
+          <div id="ult-ready-glow" class="ult-ready-glow hidden">READY</div>
+        </div>
+      </div>
+
+      <div class="hud-section right-section glass-panel">
+        <div class="abilities-group">
+          <div class="ability-card" id="ability-1-card">
+            <div class="ability-icon" id="abil-1-icon">⚡</div>
+            <div class="ability-cooldown-overlay" id="abil-1-cd-overlay"></div>
+            <div class="ability-cd-text" id="abil-1-cd-text"></div>
+            <div class="ability-key">SHIFT</div>
+            <div class="ability-name" id="abil-1-name">PHASE WARP</div>
+          </div>
+
+          <div class="ability-card" id="ability-2-card">
+            <div class="ability-icon" id="abil-2-icon">🌀</div>
+            <div class="ability-cooldown-overlay" id="abil-2-cd-overlay"></div>
+            <div class="ability-cd-text" id="abil-2-cd-text"></div>
+            <div class="ability-key">E</div>
+            <div class="ability-name" id="abil-2-name">ARC SHURIKEN</div>
+          </div>
+        </div>
+
+        <div class="ammo-container">
+          <div class="weapon-name" id="weapon-name-label">VANDAL RIFLE</div>
+          <div class="ammo-num">
+            <span id="ammo-current">25</span> / 75
+          </div>
+          <div class="ammo-sub">PRESS [B] SHOP</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CS2 / VALORANT BUY SHOP & SKIN CUSTOMIZER MODAL (`B` Key) -->
+    <div id="buy-shop-modal" class="modal-overlay hidden">
+      <div class="shop-box glass-panel-heavy">
+        <div class="shop-header">
+          <h2>BUY MENU & LASER SKINS</h2>
+          <div class="credits-badge">CREDITS: <span id="shop-credits-num">$800</span></div>
+        </div>
+
+        <div class="skin-selector-bar">
+          <span class="skin-label">LASER TRACER SKIN:</span>
+          <button class="skin-btn active" data-skin="cyan">CYBER CYAN</button>
+          <button class="skin-btn" data-skin="purple">OBSIDIAN VOID 🟣</button>
+          <button class="skin-btn" data-skin="gold">CYBER GOLD 🟡</button>
+          <button class="skin-btn" data-skin="green">ACID TOXIC 🟢</button>
+        </div>
+
+        <div class="shop-grid">
+          <div class="shop-column">
+            <h3>PISTOLS</h3>
+            <div class="shop-item-card" data-item="classic" data-cost="0">
+              <div class="item-name">CLASSIC PISTOL</div>
+              <div class="item-cost">FREE</div>
+            </div>
+            <div class="shop-item-card" data-item="sheriff" data-cost="800">
+              <div class="item-name">SHERIFF / DEAGLE</div>
+              <div class="item-cost">$800 (1-TAP)</div>
+            </div>
+          </div>
+
+          <div class="shop-column">
+            <h3>RIFLES & SNIPERS</h3>
+            <div class="shop-item-card" data-item="specter" data-cost="1600">
+              <div class="item-name">SPECTRE SMG</div>
+              <div class="item-cost">$1600</div>
+            </div>
+            <div class="shop-item-card" data-item="vandal" data-cost="2900">
+              <div class="item-name">VANDAL / AK-47</div>
+              <div class="item-cost">$2900 (1-TAP)</div>
+            </div>
+            <div class="shop-item-card" data-item="phantom" data-cost="2900">
+              <div class="item-name">PHANTOM / M4A1</div>
+              <div class="item-cost">$2900</div>
+            </div>
+            <div class="shop-item-card" data-item="operator" data-cost="4700">
+              <div class="item-name">OPERATOR / AWP</div>
+              <div class="item-cost">$4700</div>
+            </div>
+          </div>
+
+          <div class="shop-column">
+            <h3>ARMOR & UTILITY</h3>
+            <div class="shop-item-card" data-item="heavy_armor" data-cost="1000">
+              <div class="item-name">HEAVY ARMOR (+50 HP)</div>
+              <div class="item-cost">$1000</div>
+            </div>
+            <div class="shop-item-card" data-item="smoke_orb" data-cost="200">
+              <div class="item-name">SMOKE ORB GRENADE</div>
+              <div class="item-cost">$200</div>
+            </div>
+          </div>
+        </div>
+
+        <p class="shop-hint">Press [B] or [ESC] to close shop</p>
+      </div>
+    </div>
+
+    <!-- Start / Hero Select Screen Overlay -->
+    <div id="hero-select-modal" class="modal-overlay">
+      <div class="hero-select-box glass-panel-heavy">
+        <div class="modal-header">
+          <h1 class="logo-title">AETHERIA <span class="logo-sub">HYPERSTRIKE OMEGA</span></h1>
+          <p class="modal-subtitle">TACTICAL COMPETITIVE FPS</p>
+        </div>
+
+        <div class="hero-grid five-hero-grid">
+          <div class="hero-card active" data-hero="volt">
+            <div class="card-badge duelist-badge">DUELIST</div>
+            <div class="card-avatar volt-img">⚡</div>
+            <h3>VOLT</h3>
+            <p class="card-role">Kinetic Assassin</p>
+          </div>
+          <div class="hero-card" data-hero="chronos">
+            <div class="card-badge controller-badge">CONTROLLER</div>
+            <div class="card-avatar chronos-img">⌛</div>
+            <h3>CHRONOS</h3>
+            <p class="card-role">Spatial Strategist</p>
+          </div>
+          <div class="hero-card" data-hero="valkyrie">
+            <div class="card-badge support-badge">SUPPORT</div>
+            <div class="card-avatar valkyrie-img">🪽</div>
+            <h3>VALKYRIE PRIME</h3>
+            <p class="card-role">Bio-Photonic Medic</p>
+          </div>
+          <div class="hero-card" data-hero="aegis">
+            <div class="card-badge tank-badge">JUGGERNAUT</div>
+            <div class="card-avatar aegis-img">🛡️</div>
+            <h3>AEGIS-PRIME</h3>
+            <p class="card-role">Fortress Vanguard</p>
+          </div>
+          <div class="hero-card" data-hero="solaris">
+            <div class="card-badge elementalist-badge">ELEMENTALIST</div>
+            <div class="card-avatar solaris-img">☀️</div>
+            <h3>SOLARIS</h3>
+            <p class="card-role">Radiant Manipulator</p>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-deploy" class="btn-primary-glow">DEPLOY TO MATCH</button>
+          <div class="controls-hint">
+            <span>WASD: Move</span> | <span>MOUSE: Aim</span> | <span>LMB: Primary Shoot</span> | <span>B: Buy Menu</span> | <span>E: Plant/Defuse</span> | <span>TAB: Scoreboard</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scoreboard Modal (Tab) -->
+    <div id="scoreboard-modal" class="modal-overlay hidden">
+      <div class="scoreboard-box glass-panel-heavy">
+        <h2 class="sb-title">MATCH SCOREBOARD</h2>
+        <div class="sb-tables-container">
+          <div class="sb-team blue">
+            <h3>ATTACKERS (SQUAD)</h3>
+            <table id="blue-team-table">
+              <thead><tr><th>HERO</th><th>PLAYER</th><th>KILLS</th><th>DEATHS</th><th>DAMAGE</th><th>HEAL</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="sb-team red">
+            <h3>DEFENDERS (ENEMIES)</h3>
+            <table id="red-team-table">
+              <thead><tr><th>HERO</th><th>PLAYER</th><th>KILLS</th><th>DEATHS</th><th>DAMAGE</th><th>HEAL</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <p class="sb-hint">Press TAB or ESC to close</p>
+      </div>
+    </div>
+
+    <div id="click-to-play" class="modal-overlay hidden">
+      <div class="click-box glass-panel">
+        <h2>CLICK TO ENGAGE COMBAT</h2>
+        <p>Click screen to capture mouse camera view</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
