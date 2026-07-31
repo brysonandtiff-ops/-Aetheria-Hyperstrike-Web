@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AETHERIA: HYPERSTRIKE - AAA TITLE MENU EDITION</title>
+  <title>AETHERIA: HYPERSTRIKE - ESPORTS TOURNAMENT EDITION</title>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,14 +26,53 @@
 
         <div class="main-menu-nav">
           <button id="btn-menu-play" class="btn-menu-primary">⚔️ PLAY COMPETITIVE MATCH</button>
+          <button id="btn-menu-custom" class="btn-menu-secondary">⚙️ CUSTOM LOBBY & MATCH RULES</button>
           <button id="btn-menu-heroes" class="btn-menu-secondary">🥷 HEROES GALLERY (9 OPERATIVES)</button>
           <button id="btn-menu-shop" class="btn-menu-secondary">🛒 BUY SHOP & WEAPON TEXTURES</button>
-          <button id="btn-menu-ranked" class="btn-menu-secondary">🏆 RANKED LEADERBOARD (GOLD 50 RR)</button>
         </div>
 
         <div class="menu-footer-info">
-          <span>VERSION 10.0 CENTURION OMEGA</span> | <span>ENGINE: THREE.JS + GODOT 4</span>
+          <span>MAIN BRANCH RELEASE v15.0.0</span> | <span>THREE.JS + GODOT 4 MONOREPO</span>
         </div>
+      </div>
+    </div>
+
+    <!-- CUSTOM LOBBY SETTINGS MODAL -->
+    <div id="custom-lobby-modal" class="modal-overlay hidden">
+      <div class="lobby-box glass-panel-heavy">
+        <div class="lobby-header">
+          <h2>CUSTOM MATCH LOBBY SETTINGS</h2>
+          <button id="btn-close-lobby" class="btn-close-modal">✖ CLOSE</button>
+        </div>
+
+        <div class="lobby-settings-grid">
+          <div class="setting-item">
+            <label>GAME MODE:</label>
+            <select id="setting-mode">
+              <option value="snd">SEARCH & DESTROY (3 SITES)</option>
+              <option value="tdm">TEAM DEATHMATCH (FIRST TO 50)</option>
+              <option value="ffa">FREE FOR ALL (DEATHMATCH)</option>
+            </select>
+          </div>
+
+          <div class="setting-item">
+            <label>ROUND LIMIT:</label>
+            <select id="setting-rounds">
+              <option value="7">FIRST TO 7 ROUNDS (COMPETITIVE)</option>
+              <option value="13">FIRST TO 13 ROUNDS (PRO TOURNAMENT)</option>
+            </select>
+          </div>
+
+          <div class="setting-item">
+            <label>STARTING ECONOMY:</label>
+            <select id="setting-economy">
+              <option value="800">STANDARD ECONOMY ($800)</option>
+              <option value="16000">UNLIMITED BUY ($16,000)</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="btn-start-custom-match" class="btn-primary-glow">START CUSTOM MATCH</button>
       </div>
     </div>
 
@@ -291,7 +330,7 @@
       </div>
     </div>
 
-    <!-- Match Deploy Hero Selection Modal -->
+    <!-- Hero Selection Modal -->
     <div id="hero-select-modal" class="modal-overlay hidden">
       <div class="hero-select-box glass-panel-heavy">
         <div class="modal-header">

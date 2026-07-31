@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AETHERIA: COMPETITIVE HYPERSTRIKE - Menu & Heroes Gallery Manager
+   AETHERIA: COMPETITIVE HYPERSTRIKE - Menu & Custom Lobby Manager
    ========================================================================== */
 
 export class MenuManager {
@@ -9,6 +9,7 @@ export class MenuManager {
     this.selectedHero = 'volt';
 
     this.mainMenuScreen = document.getElementById('main-menu-screen');
+    this.customLobbyModal = document.getElementById('custom-lobby-modal');
     this.heroSelectModal = document.getElementById('hero-select-modal');
     this.heroesGalleryModal = document.getElementById('heroes-gallery-modal');
     this.scoreboardModal = document.getElementById('scoreboard-modal');
@@ -18,10 +19,33 @@ export class MenuManager {
   }
 
   setupListeners() {
-    // 1. Main Menu Buttons
+    // 1. Main Menu Navigation Buttons
     const btnPlay = document.getElementById('btn-menu-play');
     if (btnPlay) {
       btnPlay.addEventListener('click', () => {
+        this.mainMenuScreen.classList.add('hidden');
+        this.heroSelectModal.classList.remove('hidden');
+      });
+    }
+
+    const btnCustom = document.getElementById('btn-menu-custom');
+    if (btnCustom) {
+      btnCustom.addEventListener('click', () => {
+        this.customLobbyModal.classList.remove('hidden');
+      });
+    }
+
+    const btnCloseLobby = document.getElementById('btn-close-lobby');
+    if (btnCloseLobby) {
+      btnCloseLobby.addEventListener('click', () => {
+        this.customLobbyModal.classList.add('hidden');
+      });
+    }
+
+    const btnStartCustom = document.getElementById('btn-start-custom-match');
+    if (btnStartCustom) {
+      btnStartCustom.addEventListener('click', () => {
+        this.customLobbyModal.classList.add('hidden');
         this.mainMenuScreen.classList.add('hidden');
         this.heroSelectModal.classList.remove('hidden');
       });
