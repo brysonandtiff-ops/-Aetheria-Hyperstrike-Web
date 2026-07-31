@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AETHERIA: HYPERSTRIKE - ESPORTS TOURNAMENT EDITION</title>
+  <title>AETHERIA: HYPERSTRIKE - ESPORTS SPECTATOR & REPLAY EDITION</title>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,8 +32,26 @@
         </div>
 
         <div class="menu-footer-info">
-          <span>MAIN BRANCH RELEASE v15.0.0</span> | <span>THREE.JS + GODOT 4 MONOREPO</span>
+          <span>MAIN BRANCH RELEASE v16.0.0</span> | <span>THREE.JS + GODOT 4 MONOREPO</span>
         </div>
+      </div>
+    </div>
+
+    <!-- ESPORTS BROADCAST SPECTATOR HUD (F8 Key) -->
+    <div id="spectator-hud-overlay" class="hidden">
+      <div class="spec-side-panel left-side glass-panel">
+        <h4 class="spec-team-title blue">ATTACKERS (BLUE)</h4>
+        <div id="blue-squad-cards" class="squad-cards-list"></div>
+      </div>
+
+      <div class="spec-center-banner glass-panel">
+        <div class="spec-banner-title">BROADCAST SPECTATOR MODE</div>
+        <div class="spec-banner-sub">FREE-CAM OBSERVER CAMERA ENGAGED</div>
+      </div>
+
+      <div class="spec-side-panel right-side glass-panel">
+        <h4 class="spec-team-title red">DEFENDERS (RED)</h4>
+        <div id="red-squad-cards" class="squad-cards-list"></div>
       </div>
     </div>
 

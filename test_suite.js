@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 
 console.log('================================================================');
-console.log('🧪 RUNNING COMPLETE SYSTEM SUITE TESTER WITH CHAT & TEXTURES');
+console.log('🧪 RUNNING COMPLETE SYSTEM SUITE TESTER WITH SPECTATOR REPLAY');
 console.log('================================================================');
 
 let testsPassed = 0;
@@ -22,7 +22,7 @@ function assert(condition, message) {
   }
 }
 
-// 1. Web Core Engine & Chat/Texture Modules
+// 1. Web Core Engine & Modules
 assert(fs.existsSync(path.join(__dirname, 'index.html')), '1. index.html entry point exists');
 assert(fs.existsSync(path.join(__dirname, 'server.js')), '2. server.js zero-dependency HTTP server exists');
 assert(fs.existsSync(path.join(__dirname, 'js/main.js')), '3. js/main.js controller exists');
@@ -46,8 +46,9 @@ const godotDir = path.join(__dirname, '../godot_competitive_fps');
 assert(fs.existsSync(path.join(godotDir, 'project.godot')), '18. Godot project.godot exists');
 assert(fs.existsSync(path.join(godotDir, 'export_presets.cfg')), '19. Godot export_presets.cfg exists');
 assert(fs.existsSync(path.join(godotDir, 'scripts/player.gd')), '20. Godot player.gd FPS script exists');
-assert(fs.existsSync(path.join(godotDir, 'scripts/nyx_hero.gd')), '21. Godot nyx_hero.gd exists');
+assert(fs.existsSync(path.join(godotDir, 'scripts/spectator_manager.gd')), '21. Godot spectator_manager.gd exists');
 assert(fs.existsSync(path.join(godotDir, 'scenes/main_level.tscn')), '22. Godot main_level.tscn exists');
+assert(fs.existsSync(path.join(godotDir, 'scenes/spectator_camera.tscn')), '23. Godot spectator_camera.tscn exists');
 
 console.log('================================================================');
 console.log(`📊 COMPLETE SUITE TEST RESULTS: ${testsPassed} / ${totalTests} TESTS PASSED CLEANLY`);
