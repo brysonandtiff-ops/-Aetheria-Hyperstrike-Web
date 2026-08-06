@@ -34,7 +34,13 @@ assert(fs.existsSync(path.join(__dirname, 'js/engine/combat.js')), '8. AAA Comba
 assert(fs.existsSync(path.join(__dirname, 'js/engine/inventory.js')), '9. Inventory & Progression Engine exists');
 assert(fs.existsSync(path.join(__dirname, 'js/ai/botFSM.js')), '10. Reusable 9-State Bot FSM exists');
 assert(fs.existsSync(path.join(__dirname, 'js/ai/bossOmega.js')), '11. 3-Phase Boss Titanus Omega exists');
-assert(fs.existsSync(path.join(__dirname, 'RUN_HYPERSTRIKE_SUPER_GATES.ps1')), '12. Verification Gates Script exists');
+// Vertical Slices 1-5
+assert(fs.existsSync(path.join(__dirname, 'js/engine/ranked.js')),     '13. [SLICE 1] Ranked ELO Engine exists');
+assert(fs.existsSync(path.join(__dirname, 'js/engine/battlepass.js')), '14. [SLICE 2] Battle Pass S1 Engine exists');
+assert(fs.existsSync(path.join(__dirname, 'js/engine/killfeed.js')),   '15. [SLICE 3] Kill Feed + Kill Cam + Replay exists');
+assert(fs.existsSync(path.join(__dirname, 'js/engine/weather.js')),    '16. [SLICE 4] Dynamic Weather & Hazard Engine exists');
+assert(fs.existsSync(path.join(__dirname, 'js/engine/clan.js')),       '17. [SLICE 5] Clan / Guild War System exists');
+assert(fs.existsSync(path.join(__dirname, 'RUN_HYPERSTRIKE_SUPER_GATES.ps1')), '18. Verification Gates Script exists');
 
 // 2. Godot 4 Monorepo Engine Export
 const godotDir = path.join(__dirname, '../godot_competitive_fps');

@@ -26,6 +26,12 @@ import { MenuManager } from './ui/menu.js';
 import { BuyShopManager } from './ui/buyMenu.js';
 import { RankedManager } from './ui/rankedUI.js';
 import { MultiplayerManager } from './engine/multiplayer.js';
+// ── Vertical Slices 1-5 ────────────────────────────────────────────────────
+import { RankedEngine, RankedUIController } from './engine/ranked.js';
+import { BattlePassEngine, BattlePassUI } from './engine/battlepass.js';
+import { KillFeed, ReplayRecorder, KillCam, ReplayViewerUI } from './engine/killfeed.js';
+import { WeatherEngine, WeatherControlPanel } from './engine/weather.js';
+import { ClanEngine, ClanUI } from './engine/clan.js';
 
 class GameController {
   constructor() {
@@ -42,6 +48,21 @@ class GameController {
     this.boss = new BossTitanusOmega(this.graphics.scene, new THREE.Vector3(0, 0, -45));
     this.rankedManager = new RankedManager();
     this.multiplayer = new MultiplayerManager(this.graphics.scene);
+    // ── Vertical Slices 1-5 ─────────────────────────────────────────────────
+    this.ranked = new RankedEngine();
+    this.rankedUI = new RankedUIController(this.ranked);
+    this.battlePass = new BattlePassEngine();
+    this.battlePassUI = new BattlePassUI(this.battlePass);
+    this.killFeed = new KillFeed();
+    this.replayRecorder = new ReplayRecorder();
+    this.killCam = new KillCam(this.graphics.scene);
+    this.replayUI = new ReplayViewerUI(this.replayRecorder);
+    this.weather = new WeatherEngine(this.graphics.scene, this.graphics.renderer);
+    this.weatherPanel = new WeatherControlPanel(this.weather);
+    this.clan = new ClanEngine();
+    this.clanUI = new ClanUI(this.clan);
+    this._wireSliceMenuButtons();
+    this._wireSliceEvents();
 
     this.buyShop = new BuyShopManager(
       (itemType, cost) => this.onWeaponPurchased(itemType),
@@ -198,6 +219,32 @@ class GameController {
         this.soundFX.playAbilitySound('warp');
         return;
       }
+      // ── New Slice Hotkeys ─────────────────────────────────────────────────
+      if (e.code === 'KeyR') {
+        document.exitPointerLock();
+        this.rankedUI.open();
+        return;
+      }
+      if (e.code === 'KeyP') {
+        document.exitPointerLock();
+        this.battlePassUI.open();
+        return;
+      }
+      if (e.code === 'KeyY') {
+        document.exitPointerLock();
+        this.replayUI.open();
+        return;
+      }
+      if (e.code === 'KeyG') {
+        document.exitPointerLock();
+        this.weatherPanel.open();
+        return;
+      }
+      if (e.code === 'KeyN') {
+        document.exitPointerLock();
+        this.clanUI.open();
+        return;
+      }
 
       if (!this.matchState.roundActive) return;
 
@@ -311,6 +358,18 @@ class GameController {
           this.soundFX.playGunshot('plasma');
         }
       });
+      this.weather.update(delta, {
+          x: this.physics.position?.x ?? 0,
+          y: this.physics.position?.y ?? 0,
+          z: this.physics.position?.z ?? 0
+        });
+      // Replay frame recording
+      this.replayRecorder.recordFrame({
+        playerPosition: this.physics.position,
+        playerHealth: this.hero.health,
+        botPositions: this.botManager.bots?.map(b => ({ x: b.position.x, y: b.position.y, z: b.position.z })) ?? [],
+        score: { blue: this.matchState.blueRounds, red: this.matchState.redRounds }
+      });
 
       this.hud.update(
         this.hero,
@@ -325,6 +384,65 @@ class GameController {
 
     this.graphics.render(delta);
     requestAnimationFrame((t) => this.gameLoop(t));
+  }
+
+  // ── Vertical Slice Menu Button Wiring ────────────────────────────────────
+  _wireSliceMenuButtons() {
+    const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+    bind('btn-menu-ranked',    () => { document.getElementById('main-menu-screen')?.classList.add('hidden'); this.rankedUI.open(); });
+    bind('btn-menu-battlepass',() => { document.getElementById('main-menu-screen')?.classList.add('hidden'); this.battlePassUI.open(); });
+    bind('btn-menu-replay',    () => { document.getElementById('main-menu-screen')?.classList.add('hidden'); this.replayUI.open(); });
+    bind('btn-menu-weather',   () => { document.getElementById('main-menu-screen')?.classList.add('hidden'); this.weatherPanel.open(); });
+    bind('btn-menu-clan',      () => { document.getElementById('main-menu-screen')?.classList.add('hidden'); this.clanUI.open(); });
+  }
+
+  // ── Vertical Slice Global Event Listeners ─────────────────────────────────
+  _wireSliceEvents() {
+    // Kill happened (dispatched by botManager or combat on each kill)
+    window.addEventListener('aetheria:kill', (ev) => {
+      const d = ev.detail;
+      this.killFeed.addKill(d);
+      this.replayRecorder.recordKill(d);
+      this.battlePass.progressChallenge('daily_kills', 1);
+      this.battlePass.progressChallenge('weekly_kills', 1);
+      if (d.isHeadshot) this.battlePass.progressChallenge('daily_headshot', 1);
+      this.ranked.processMatch(true);   // small perf award per kill (optional)
+    });
+
+    // Player death → trigger kill cam
+    window.addEventListener('aetheria:player_death', (ev) => {
+      const d = ev.detail;
+      this.killCam.trigger({ killer: d.killerName || 'ENEMY', weapon: d.weapon || 'rifle', killerPos: d.killerPos });
+    });
+
+    // Respawn from kill cam
+    window.addEventListener('aetheria:respawn', () => {
+      this.hero.health = this.hero.maxHealth;
+      this.hud?.updateHealth?.(this.hero.health, this.hero.maxHealth);
+    });
+
+    // Environmental damage ticks (acid rain, lightning)
+    window.addEventListener('aetheria:env_damage', (ev) => {
+      if (!this.matchState.roundActive) return;
+      const dmg = ev.detail.amount;
+      this.hero.takeDamage(dmg, this.soundFX);
+      this.hud?.showAnnouncement?.(`☠️ ${ev.detail.source}`, `-${dmg} HP`);
+    });
+
+    // Match won → process ranked & battle pass
+    window.addEventListener('aetheria:match_won', () => {
+      const result = this.ranked.processMatch(true);
+      this.battlePass.addXP(2000);
+      this.battlePass.progressChallenge('daily_win', 1);
+      this.battlePass.progressChallenge('weekly_mvp', 1);
+      this.replayRecorder.stop();
+      this.replayRecorder.exportReplay();
+    });
+
+    // Match start → begin recording
+    window.addEventListener('aetheria:match_start', () => {
+      this.replayRecorder.start();
+    });
   }
 }
 

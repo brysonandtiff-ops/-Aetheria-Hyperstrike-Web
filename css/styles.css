@@ -279,3 +279,170 @@ th { font-family: var(--font-title); color: #aaa; }
 .click-box { padding: 30px 50px; text-align: center; cursor: pointer; }
 .click-box h2 { font-family: var(--font-title); color: var(--neon-gold); font-size: 1.8rem; }
 .click-box p { color: #aaa; margin-top: 8px; }
+
+/* ==========================================================================
+   VERTICAL SLICE 1 — RANKED ELO MATCHMAKING
+   ========================================================================== */
+.ranked-box { width: 92%; max-width: 900px; max-height: 90vh; overflow-y: auto; padding: 28px; display: flex; flex-direction: column; gap: 20px; }
+.ranked-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,215,0,0.2); padding-bottom: 12px; }
+.ranked-title { font-family: var(--font-title); color: var(--neon-cyan); font-size: 1.5rem; }
+.ranked-body { display: grid; grid-template-columns: 300px 1fr; gap: 20px; }
+.my-rank-panel { padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.rank-tier-icon { font-size: 3.5rem; filter: drop-shadow(0 0 12px currentColor); }
+.rank-tier-name { font-family: var(--font-title); font-size: 1.4rem; font-weight: 900; letter-spacing: 3px; }
+.rank-elo-val { font-size: 1.8rem; font-weight: 900; color: #fff; }
+.rank-progress-wrap { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; }
+.rank-progress-bar { height: 100%; border-radius: 4px; transition: width 0.8s ease; }
+.rank-stats-row { display: flex; gap: 16px; font-size: 0.95rem; color: #aaa; font-weight: 700; }
+.ranked-leaderboard { padding: 20px; flex: 1; }
+.ranked-leaderboard h3 { font-family: var(--font-title); color: var(--neon-gold); margin-bottom: 12px; }
+#ranked-lb-table th { color: var(--neon-cyan); }
+.lb-player-row td { color: var(--neon-gold) !important; font-weight: 900; background: rgba(255,215,0,0.06); }
+.rank-ceremony { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.85); border-radius: 12px; z-index: 10; gap: 12px; }
+.rank-ceremony-text { font-family: var(--font-title); font-size: 2rem; font-weight: 900; text-align: center; animation: pulseScale 0.5s ease; }
+.rank-ceremony-elo { font-size: 1.2rem; color: #aaa; }
+@keyframes pulseScale { 0%{transform:scale(0.7);opacity:0} 100%{transform:scale(1);opacity:1} }
+
+/* ==========================================================================
+   VERTICAL SLICE 2 — BATTLE PASS SEASON 1
+   ========================================================================== */
+.bp-box { width: 96%; max-width: 1100px; max-height: 92vh; overflow: hidden; display: flex; flex-direction: column; padding: 24px; gap: 16px; }
+.bp-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid rgba(255,215,0,0.2); padding-bottom: 12px; }
+.bp-title { font-family: var(--font-title); color: var(--neon-gold); font-size: 1.4rem; }
+.bp-header-right { display: flex; align-items: center; gap: 12px; }
+.bp-tier-badge { font-family: var(--font-title); font-size: 1rem; color: var(--neon-cyan); }
+.btn-premium-buy { background: linear-gradient(135deg, #8b4513, #ffd700); border: none; color: #000; font-family: var(--font-title); font-weight: 900; font-size: 0.8rem; padding: 8px 16px; border-radius: 6px; cursor: pointer; letter-spacing: 1px; }
+.premium-badge { background: linear-gradient(135deg, #ffd700, #ff8c00); color: #000; font-family: var(--font-title); font-size: 0.8rem; font-weight: 900; padding: 6px 14px; border-radius: 20px; }
+.bp-xp-bar-wrap { position: relative; width: 100%; height: 10px; background: rgba(255,255,255,0.08); border-radius: 5px; overflow: hidden; }
+.bp-xp-bar { height: 100%; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-gold)); transition: width 0.6s ease; border-radius: 5px; }
+.bp-xp-label { position: absolute; right: 8px; top: -18px; font-size: 0.75rem; color: #aaa; }
+.bp-tabs { display: flex; gap: 4px; }
+.bp-tab { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #aaa; font-family: var(--font-title); font-size: 0.75rem; padding: 7px 16px; border-radius: 4px; cursor: pointer; transition: all 0.2s; }
+.bp-tab.active { background: rgba(0,243,255,0.15); border-color: var(--neon-cyan); color: var(--neon-cyan); }
+.bp-tab-content { overflow-y: auto; max-height: calc(92vh - 200px); }
+.bp-rewards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; padding: 4px 2px; }
+.bp-tier { border-radius: 8px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; position: relative; font-size: 0.78rem; transition: all 0.2s; opacity: 0.5; }
+.bp-tier.bp-unlocked { opacity: 1; }
+.bp-free { border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.04); }
+.bp-premium { border: 1px solid rgba(255,215,0,0.3); background: rgba(255,215,0,0.06); }
+.bp-tier-num { font-family: var(--font-title); font-size: 0.7rem; color: #555; }
+.bp-tier-icon { font-size: 1.6rem; }
+.bp-tier-label { font-size: 0.7rem; color: #ccc; line-height: 1.3; }
+.bp-claimed .bp-tier-icon { filter: grayscale(1) brightness(0.4); }
+.bp-claimed-badge { color: var(--neon-green); font-size: 1.1rem; font-weight: 900; }
+.bp-locked-badge { font-size: 0.65rem; color: var(--neon-gold); }
+.btn-claim-bp { background: linear-gradient(135deg, #00f3ff22, #ffd70022); border: 1px solid var(--neon-cyan); color: var(--neon-cyan); font-family: var(--font-title); font-size: 0.65rem; padding: 4px 10px; border-radius: 4px; cursor: pointer; }
+.challenges-panel { display: flex; flex-direction: column; gap: 12px; padding: 8px; }
+.challenge-row { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 12px; display: grid; grid-template-columns: 1fr 80px 1fr 60px; gap: 8px; align-items: center; }
+.challenge-done { border-color: var(--neon-green); background: rgba(0,255,136,0.06); }
+.challenge-label { font-weight: 700; font-size: 0.9rem; }
+.challenge-xp { color: var(--neon-gold); font-weight: 900; font-size: 0.85rem; text-align: right; }
+.challenge-bar-wrap { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; }
+.challenge-bar { height: 100%; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-gold)); border-radius: 3px; transition: width 0.4s ease; }
+.challenge-prog { font-size: 0.8rem; color: #aaa; text-align: center; }
+.challenge-check { color: var(--neon-green); font-weight: 900; font-size: 0.8rem; }
+
+/* ==========================================================================
+   VERTICAL SLICE 3 — KILL FEED + KILL CAM + REPLAY
+   ========================================================================== */
+.kill-feed-container { position: absolute; top: 80px; right: 16px; display: flex; flex-direction: column; gap: 4px; z-index: 50; pointer-events: none; }
+.kill-feed-entry { background: rgba(0,0,0,0.7); border-left: 3px solid #555; padding: 5px 10px; border-radius: 4px; font-size: 0.82rem; display: flex; align-items: center; gap: 6px; opacity: 0; transform: translateX(20px); transition: opacity 0.3s, transform 0.3s; }
+.kill-feed-entry.kf-visible { opacity: 1; transform: translateX(0); }
+.kf-player-kill { border-left-color: var(--neon-cyan); }
+.kf-headshot { border-left-color: var(--neon-gold) !important; }
+.kf-killer { font-weight: 900; }
+.kf-cyan { color: var(--neon-cyan); }
+.kf-red { color: var(--team-red); }
+.kf-gray { color: #aaa; }
+.kf-weapon { font-size: 1rem; }
+.kf-hs-badge { background: var(--neon-gold); color: #000; font-size: 0.65rem; font-weight: 900; padding: 1px 5px; border-radius: 3px; }
+
+.killcam-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.55); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 80px; gap: 12px; z-index: 100; pointer-events: none; }
+.killcam-banner { background: rgba(0,0,0,0.85); border: 2px solid var(--team-red); border-radius: 8px; padding: 16px 32px; text-align: center; }
+.killcam-label { font-family: var(--font-title); color: var(--team-red); font-size: 1.2rem; letter-spacing: 4px; }
+.killcam-killer { font-family: var(--font-title); font-size: 1rem; color: #fff; margin-top: 6px; }
+.killcam-weapon { font-size: 0.85rem; color: #aaa; margin-top: 2px; }
+.killcam-hint { color: #aaa; font-size: 0.9rem; }
+.killcam-timer-bar-wrap { width: 300px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; }
+.killcam-timer-bar { height: 100%; width: 100%; background: var(--team-red); border-radius: 2px; }
+
+.replay-box { width: 90%; max-width: 700px; max-height: 85vh; overflow: hidden; display: flex; flex-direction: column; padding: 28px; gap: 16px; }
+.replay-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
+.replay-header h2 { font-family: var(--font-title); color: var(--neon-cyan); font-size: 1.4rem; }
+.replay-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+.replay-meta { padding: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; }
+.replay-kills { padding: 16px; }
+.replay-kills h3 { font-family: var(--font-title); color: var(--team-red); margin-bottom: 10px; }
+.replay-kill-list { display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto; }
+.replay-kill-row { display: flex; gap: 10px; align-items: center; font-size: 0.85rem; padding: 4px 8px; background: rgba(255,255,255,0.03); border-radius: 4px; }
+.rk-time { color: #555; width: 50px; }
+.rk-killer { color: var(--neon-cyan); font-weight: 700; }
+.rk-icon { color: #aaa; }
+.rk-victim { color: var(--team-red); }
+.rk-weapon { color: #666; }
+.rk-hs { color: var(--neon-gold); font-weight: 900; font-size: 0.75rem; }
+.replay-empty-msg { color: #555; font-style: italic; text-align: center; padding: 20px; }
+.replay-controls { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* ==========================================================================
+   VERTICAL SLICE 4 — WEATHER & HAZARD ENGINE
+   ========================================================================== */
+.weather-hud { position: absolute; bottom: 80px; left: 16px; padding: 10px 16px; display: flex; flex-direction: column; gap: 4px; pointer-events: none; min-width: 140px; }
+.weather-icon { font-size: 1.6rem; text-align: center; }
+.weather-name { font-family: var(--font-title); font-size: 0.75rem; letter-spacing: 2px; color: var(--neon-cyan); text-align: center; }
+.weather-hazard { font-size: 0.7rem; color: #ff8800; text-align: center; animation: hazardBlink 1.2s infinite; }
+@keyframes hazardBlink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+.weather-box { width: 90%; max-width: 680px; padding: 28px; display: flex; flex-direction: column; gap: 20px; }
+.weather-panel-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
+.weather-panel-header h2 { font-family: var(--font-title); color: #00f3ff; font-size: 1.4rem; }
+.weather-desc { color: #aaa; font-size: 0.9rem; }
+.weather-presets-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.weather-preset-btn { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 16px 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: all 0.2s; color: #fff; }
+.weather-preset-btn:hover, .wp-active { border-color: var(--neon-cyan); background: rgba(0,243,255,0.1); }
+.wp-icon { font-size: 2rem; }
+.wp-name { font-family: var(--font-title); font-size: 0.7rem; letter-spacing: 1px; }
+.wp-hazard-label { font-size: 0.65rem; color: #ff8800; text-align: center; line-height: 1.3; }
+.weather-active-status { padding: 10px 16px; font-size: 0.9rem; color: #aaa; }
+
+/* ==========================================================================
+   VERTICAL SLICE 5 — CLAN / GUILD WAR SYSTEM
+   ========================================================================== */
+.clan-box { width: 96%; max-width: 950px; max-height: 90vh; overflow: hidden; display: flex; flex-direction: column; padding: 24px; gap: 16px; }
+.clan-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,215,0,0.2); padding-bottom: 12px; }
+.clan-header h2 { font-family: var(--font-title); color: var(--neon-gold); font-size: 1.4rem; }
+.clan-card { display: flex; align-items: center; gap: 14px; padding: 12px 16px; margin-bottom: 8px; border-radius: 8px; }
+.clan-player-card { border-color: var(--neon-cyan); background: rgba(0,243,255,0.06); }
+.clan-rank { font-family: var(--font-title); font-size: 1.4rem; color: #555; min-width: 40px; text-align: center; }
+.clan-emblem { font-size: 2.2rem; }
+.clan-info { flex: 1; }
+.clan-name { font-family: var(--font-title); font-size: 0.95rem; font-weight: 900; }
+.clan-stats { display: flex; gap: 14px; font-size: 0.78rem; color: #888; margin-top: 4px; flex-wrap: wrap; }
+.clan-you-badge { background: var(--neon-cyan); color: #000; font-size: 0.65rem; padding: 1px 6px; border-radius: 10px; }
+.btn-declare-war { background: rgba(255,50,50,0.15); border: 1px solid var(--team-red); color: var(--team-red); font-family: var(--font-title); font-size: 0.7rem; padding: 6px 12px; border-radius: 4px; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+.btn-declare-war:hover { background: rgba(255,50,50,0.3); }
+.btn-danger-sm { background: rgba(255,50,50,0.1); border: 1px solid var(--team-red); color: var(--team-red); font-family: var(--font-title); font-size: 0.7rem; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+.clan-create-panel { padding: 24px; }
+.clan-create-panel h3 { font-family: var(--font-title); margin-bottom: 16px; color: #aaa; }
+.clan-form { display: flex; flex-direction: column; gap: 10px; }
+.clan-input { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); color: #fff; font-family: var(--font-body); font-size: 0.9rem; padding: 10px 14px; border-radius: 6px; outline: none; }
+.clan-input:focus { border-color: var(--neon-cyan); }
+.my-clan-display { display: flex; flex-direction: column; gap: 16px; overflow-y: auto; max-height: calc(90vh - 220px); }
+.my-clan-hero { padding: 20px; display: flex; align-items: center; gap: 20px; }
+.clan-emblem-big { font-size: 3rem; }
+.clan-name-big { font-family: var(--font-title); font-size: 1.2rem; font-weight: 900; }
+.clan-stats-big { display: flex; gap: 18px; font-size: 0.85rem; color: #888; margin-top: 6px; flex-wrap: wrap; }
+.clan-members-panel { padding: 20px; }
+.clan-members-panel h3 { font-family: var(--font-title); color: var(--neon-cyan); margin-bottom: 12px; }
+.clan-members-list { display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto; margin-bottom: 12px; }
+.clan-member-row { display: flex; align-items: center; gap: 12px; padding: 6px 10px; background: rgba(255,255,255,0.03); border-radius: 4px; font-size: 0.85rem; }
+.cm-role { font-family: var(--font-title); font-size: 0.7rem; background: rgba(255,255,255,0.08); padding: 2px 8px; border-radius: 3px; min-width: 55px; text-align: center; }
+.cm-leader { background: rgba(255,215,0,0.2); color: var(--neon-gold); }
+.cm-name { flex: 1; font-weight: 700; }
+.cm-elo { color: var(--neon-cyan); font-size: 0.8rem; }
+.clan-recruit-row { display: flex; gap: 10px; }
+.clan-ranking-list { overflow-y: auto; max-height: calc(90vh - 210px); padding: 4px 2px; }
+.war-map-container { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+#war-map-canvas { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,215,0,0.2); border-radius: 8px; }
+.war-map-legend { padding: 14px; font-size: 0.85rem; line-height: 2; min-width: 160px; }
+
