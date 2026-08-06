@@ -1,15 +1,18 @@
 /* ==========================================================================
-   AETHERIA: COMPETITIVE HYPERSTRIKE - Menu & Custom Lobby Manager
+   AETHERIA: COMPETITIVE HYPERSTRIKE - Menu & Inventory Manager
    ========================================================================== */
 
 export class MenuManager {
-  constructor(onHeroSelectCallback, onDeployCallback) {
+  constructor(onHeroSelectCallback, onDeployCallback, inventoryEngine, soundFX) {
     this.onHeroSelect = onHeroSelectCallback;
     this.onDeploy = onDeployCallback;
+    this.inventory = inventoryEngine;
+    this.soundFX = soundFX;
     this.selectedHero = 'volt';
 
     this.mainMenuScreen = document.getElementById('main-menu-screen');
     this.customLobbyModal = document.getElementById('custom-lobby-modal');
+    this.inventoryModal = document.getElementById('inventory-modal');
     this.heroSelectModal = document.getElementById('hero-select-modal');
     this.heroesGalleryModal = document.getElementById('heroes-gallery-modal');
     this.scoreboardModal = document.getElementById('scoreboard-modal');
@@ -25,6 +28,29 @@ export class MenuManager {
       btnPlay.addEventListener('click', () => {
         this.mainMenuScreen.classList.add('hidden');
         this.heroSelectModal.classList.remove('hidden');
+      });
+    }
+
+    const btnInv = document.getElementById('btn-menu-inventory');
+    if (btnInv) {
+      btnInv.addEventListener('click', () => {
+        this.openInventory();
+      });
+    }
+
+    const btnCloseInv = document.getElementById('btn-close-inventory');
+    if (btnCloseInv) {
+      btnCloseInv.addEventListener('click', () => {
+        this.inventoryModal.classList.add('hidden');
+      });
+    }
+
+    const btnUpgAtk = document.getElementById('btn-upg-atk');
+    if (btnUpgAtk) {
+      btnUpgAtk.addEventListener('click', () => {
+        if (this.inventory.upgradeSkill('attackPowerLevel', this.soundFX)) {
+          this.updateInventoryUI();
+        }
       });
     }
 
@@ -93,6 +119,18 @@ export class MenuManager {
         this.updateGalleryDossier(card.dataset.hero);
       });
     });
+  }
+
+  openInventory() {
+    this.updateInventoryUI();
+    this.inventoryModal.classList.remove('hidden');
+  }
+
+  updateInventoryUI() {
+    document.getElementById('inv-level-val').innerText = `LVL ${this.inventory.level}`;
+    document.getElementById('inv-xp-val').innerText = `${this.inventory.xp} / ${this.inventory.level * 100}`;
+    document.getElementById('inv-sp-val').innerText = this.inventory.skillPoints;
+    document.getElementById('inv-cores-val').innerText = `$${this.inventory.cyberCores}`;
   }
 
   updateGalleryDossier(heroKey) {

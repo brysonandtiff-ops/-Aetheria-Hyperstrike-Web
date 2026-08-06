@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AETHERIA: COMPETITIVE HYPERSTRIKE - Main Controller with Spectator Studio
+   AETHERIA: COMPETITIVE HYPERSTRIKE - Master Controller (Super Art Release)
    ========================================================================== */
 
 import { SoundFX } from './audio/soundFX.js';
@@ -7,6 +7,9 @@ import { GraphicsEngine } from './engine/graphics.js';
 import { MapEngine } from './engine/map.js';
 import { PhysicsEngine } from './engine/physics.js';
 import { VFXSFXEngine } from './engine/vfx_sfx_engine.js';
+import { CombatEngine } from './engine/combat.js';
+import { InventoryEngine } from './engine/inventory.js';
+import { BossTitanusOmega } from './ai/bossOmega.js';
 import { TextureGenerator } from './engine/texture_generator.js';
 import { VoltHero } from './heroes/Volt.js';
 import { ChronosHero } from './heroes/Chronos.js';
@@ -31,9 +34,12 @@ class GameController {
     this.map = new MapEngine(this.graphics.scene);
     this.physics = new PhysicsEngine(this.graphics.camera, this.map);
     this.vfxEngine = new VFXSFXEngine(this.graphics.scene, this.soundFX);
+    this.combatEngine = new CombatEngine(this.graphics.scene, this.graphics.camera, this.soundFX, this.vfxEngine);
+    this.inventory = new InventoryEngine();
 
     this.hud = new HUDManager();
     this.botManager = new BotManager(this.graphics.scene);
+    this.boss = new BossTitanusOmega(this.graphics.scene, new THREE.Vector3(0, 0, -45));
     this.rankedManager = new RankedManager();
     this.multiplayer = new MultiplayerManager(this.graphics.scene);
 
@@ -82,12 +88,12 @@ class GameController {
     this.keysPressed = {};
     this.isPointerLocked = false;
     this.lastTime = performance.now();
-    this.camAngle = 0;
-    this.killerPos = new THREE.Vector3();
 
     this.menu = new MenuManager(
       (heroKey) => this.onHeroPreviewSelect(heroKey),
-      (heroKey) => this.onMatchDeploy(heroKey)
+      (heroKey) => this.onMatchDeploy(heroKey),
+      this.inventory,
+      this.soundFX
     );
 
     this.setupInputs();
@@ -168,6 +174,12 @@ class GameController {
         return;
       }
 
+      if (e.code === 'KeyI') {
+        document.exitPointerLock();
+        this.menu.openInventory();
+        return;
+      }
+
       if (e.code === 'KeyF') {
         this.physics.triggerWeaponInspect();
         this.soundFX.playHitmarker(false);
@@ -184,15 +196,6 @@ class GameController {
       if (e.code === 'KeyZ') {
         this.hud.showAnnouncement('TACTICAL PING MARKER', 'ENEMY SPOTTED AT B SITE');
         this.soundFX.playAbilitySound('warp');
-        return;
-      }
-
-      if (e.code === 'KeyC') {
-        const dir = this.physics.getForwardVector();
-        const smokePos = this.physics.position.clone().addScaledVector(dir, 15);
-        this.graphics.spawnSmokeDome(smokePos, 6.0, 15.0);
-        this.vfxEngine.spawnVortexSwirl(smokePos, 0x224466, 6.0, 15.0);
-        this.hud.showAnnouncement('SMOKE ORB DEPLOYED', 'BLOCKING ENEMY LINE OF SIGHT');
         return;
       }
 
@@ -225,6 +228,12 @@ class GameController {
       }
       if (e.button === 0) {
         this.hero.usePrimaryFire(this.physics, this.graphics, this.soundFX, this.botManager, this.hud);
+        this.combatEngine.registerHit(this.physics.position.clone().addScaledVector(this.physics.getForwardVector(), 8), 45, Math.random() < 0.35);
+        
+        if (this.boss && !this.boss.isDead) {
+          this.boss.takeDamage(45, this.soundFX, this.vfxEngine, this.hud);
+          this.inventory.addXP(25, this.soundFX, this.hud);
+        }
       }
     });
 
@@ -287,8 +296,13 @@ class GameController {
       this.physics.update(delta, this.keysPressed, isFlying);
 
       this.vfxEngine.update(delta);
+      this.combatEngine.update(delta);
       this.hero.updateCooldowns(delta);
       this.map.update(delta);
+
+      if (this.boss) {
+        this.boss.update(delta, this.physics.position, this.soundFX, this.vfxEngine);
+      }
 
       this.botManager.update(delta, this.physics.position, this.map.siteA.position, (bot, targetPos) => {
         const dist = bot.position.distanceTo(this.physics.position);

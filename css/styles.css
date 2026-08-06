@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AETHERIA: COMPETITIVE HYPERSTRIKE - Spectator & Replay Studio Styling
+   AETHERIA: COMPETITIVE HYPERSTRIKE - Super Art & Gameplay Master Styling
    ========================================================================== */
 
 :root {
@@ -24,6 +24,16 @@ html, body { width: 100%; height: 100%; overflow: hidden; background-color: var(
 
 .glass-panel { background: var(--panel-obsidian); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border: 1px solid var(--border-gold); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6); border-radius: 8px; }
 .glass-panel-heavy { background: rgba(5, 7, 12, 0.92); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); border: 1px solid rgba(255, 215, 0, 0.4); box-shadow: 0 12px 48px 0 rgba(0, 0, 0, 0.85); border-radius: 12px; }
+
+/* INVENTORY & PROGRESSION DRAWER MODAL (I Key) */
+.inventory-box { width: 90%; max-width: 750px; padding: 32px; display: flex; flex-direction: column; gap: 20px; }
+.inv-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.15); padding-bottom: 12px; }
+.inv-header h2 { font-family: var(--font-title); color: var(--neon-gold); font-size: 1.6rem; }
+.inv-body { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.inv-stats-panel, .inv-skills-panel { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.inv-stats-panel h3, .inv-skills-panel h3 { font-family: var(--font-title); font-size: 1rem; color: var(--neon-cyan); }
+.skill-upgrade-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; font-weight: 700; }
+.btn-skill-upg { background: rgba(255, 215, 0, 0.2); border: 1px solid var(--neon-gold); color: var(--neon-gold); font-family: var(--font-title); padding: 4px 12px; border-radius: 4px; cursor: pointer; }
 
 /* ESPORTS BROADCAST SPECTATOR HUD (F8 Key) */
 #spectator-hud-overlay { position: absolute; top: 80px; left: 0; width: 100%; height: calc(100% - 80px); pointer-events: none; display: flex; justify-content: space-between; padding: 20px; }

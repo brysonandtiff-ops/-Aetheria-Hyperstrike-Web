@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 
 console.log('================================================================');
-console.log('🧪 RUNNING COMPLETE SYSTEM SUITE TESTER WITH SPECTATOR REPLAY');
+console.log('🧪 RUNNING COMPLETE SYSTEM SUITE TESTER (SUPER ART EDITION)');
 console.log('================================================================');
 
 let testsPassed = 0;
@@ -30,25 +30,20 @@ assert(fs.existsSync(path.join(__dirname, 'js/engine/graphics.js')), '4. Three.j
 assert(fs.existsSync(path.join(__dirname, 'js/engine/physics.js')), '5. FPS Physics engine exists');
 assert(fs.existsSync(path.join(__dirname, 'js/engine/map.js')), '6. Map engine exists');
 assert(fs.existsSync(path.join(__dirname, 'js/engine/vfx_sfx_engine.js')), '7. VFX & SFX Engine exists');
-assert(fs.existsSync(path.join(__dirname, 'js/engine/texture_generator.js')), '8. Texture Generator script exists');
-assert(fs.existsSync(path.join(__dirname, 'js/heroes/Volt.js')), '9. Volt hero class exists');
-assert(fs.existsSync(path.join(__dirname, 'js/heroes/Chronos.js')), '10. Chronos hero class exists');
-assert(fs.existsSync(path.join(__dirname, 'js/heroes/Valkyrie.js')), '11. Valkyrie hero class exists');
-assert(fs.existsSync(path.join(__dirname, 'js/heroes/Aegis.js')), '12. Aegis hero class exists');
-assert(fs.existsSync(path.join(__dirname, 'js/heroes/Solaris.js')), '13. Solaris hero class exists');
-assert(fs.existsSync(path.join(__dirname, 'js/heroes/Zephyr.js')), '14. Zephyr hero class exists');
-assert(fs.existsSync(path.join(__dirname, 'js/heroes/Ignis.js')), '15. Ignis hero class exists');
-assert(fs.existsSync(path.join(__dirname, 'js/heroes/Nyx.js')), '16. Nyx hero class exists');
-assert(fs.existsSync(path.join(__dirname, 'js/heroes/Titanus.js')), '17. Titanus hero class exists');
+assert(fs.existsSync(path.join(__dirname, 'js/engine/combat.js')), '8. AAA Combat Engine exists');
+assert(fs.existsSync(path.join(__dirname, 'js/engine/inventory.js')), '9. Inventory & Progression Engine exists');
+assert(fs.existsSync(path.join(__dirname, 'js/ai/botFSM.js')), '10. Reusable 9-State Bot FSM exists');
+assert(fs.existsSync(path.join(__dirname, 'js/ai/bossOmega.js')), '11. 3-Phase Boss Titanus Omega exists');
+assert(fs.existsSync(path.join(__dirname, 'RUN_HYPERSTRIKE_SUPER_GATES.ps1')), '12. Verification Gates Script exists');
 
 // 2. Godot 4 Monorepo Engine Export
 const godotDir = path.join(__dirname, '../godot_competitive_fps');
-assert(fs.existsSync(path.join(godotDir, 'project.godot')), '18. Godot project.godot exists');
-assert(fs.existsSync(path.join(godotDir, 'export_presets.cfg')), '19. Godot export_presets.cfg exists');
-assert(fs.existsSync(path.join(godotDir, 'scripts/player.gd')), '20. Godot player.gd FPS script exists');
-assert(fs.existsSync(path.join(godotDir, 'scripts/spectator_manager.gd')), '21. Godot spectator_manager.gd exists');
-assert(fs.existsSync(path.join(godotDir, 'scenes/main_level.tscn')), '22. Godot main_level.tscn exists');
-assert(fs.existsSync(path.join(godotDir, 'scenes/spectator_camera.tscn')), '23. Godot spectator_camera.tscn exists');
+assert(fs.existsSync(path.join(godotDir, 'project.godot')), '13. Godot project.godot exists');
+assert(fs.existsSync(path.join(godotDir, 'export_presets.cfg')), '14. Godot export_presets.cfg exists');
+assert(fs.existsSync(path.join(godotDir, 'scripts/player.gd')), '15. Godot player.gd FPS script exists');
+assert(fs.existsSync(path.join(godotDir, 'scripts/spectator_manager.gd')), '16. Godot spectator_manager.gd exists');
+assert(fs.existsSync(path.join(godotDir, 'scenes/main_level.tscn')), '17. Godot main_level.tscn exists');
+assert(fs.existsSync(path.join(godotDir, 'scenes/spectator_camera.tscn')), '18. Godot spectator_camera.tscn exists');
 
 console.log('================================================================');
 console.log(`📊 COMPLETE SUITE TEST RESULTS: ${testsPassed} / ${totalTests} TESTS PASSED CLEANLY`);

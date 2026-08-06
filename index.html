@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AETHERIA: HYPERSTRIKE - ESPORTS SPECTATOR & REPLAY EDITION</title>
+  <title>AETHERIA: HYPERSTRIKE - SUPER ART & GAMEPLAY EDITION</title>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,13 +26,45 @@
 
         <div class="main-menu-nav">
           <button id="btn-menu-play" class="btn-menu-primary">⚔️ PLAY COMPETITIVE MATCH</button>
+          <button id="btn-menu-inventory" class="btn-menu-secondary">💎 INVENTORY & SKILL TREE [I]</button>
           <button id="btn-menu-custom" class="btn-menu-secondary">⚙️ CUSTOM LOBBY & MATCH RULES</button>
           <button id="btn-menu-heroes" class="btn-menu-secondary">🥷 HEROES GALLERY (9 OPERATIVES)</button>
-          <button id="btn-menu-shop" class="btn-menu-secondary">🛒 BUY SHOP & WEAPON TEXTURES</button>
         </div>
 
         <div class="menu-footer-info">
-          <span>MAIN BRANCH RELEASE v16.0.0</span> | <span>THREE.JS + GODOT 4 MONOREPO</span>
+          <span>SUPER ART RELEASE v20.0.0</span> | <span>GODOT 4 + THREE.JS MONOREPO</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- INVENTORY & PROGRESSION DRAWER MODAL (I Key) -->
+    <div id="inventory-modal" class="modal-overlay hidden">
+      <div class="inventory-box glass-panel-heavy">
+        <div class="inv-header">
+          <h2>OPERATIVE INVENTORY & SKILL TREE</h2>
+          <button id="btn-close-inventory" class="btn-close-modal">✖ CLOSE</button>
+        </div>
+
+        <div class="inv-body">
+          <div class="inv-stats-panel glass-panel">
+            <h3>LEVEL & PROGRESSION</h3>
+            <div>LEVEL: <span id="inv-level-val" class="gold-glow">LVL 1</span></div>
+            <div>XP: <span id="inv-xp-val">0 / 100</span></div>
+            <div>SKILL POINTS: <span id="inv-sp-val" class="gold-glow">0</span></div>
+            <div>CYBER CORES: <span id="inv-cores-val">$150</span></div>
+          </div>
+
+          <div class="inv-skills-panel glass-panel">
+            <h3>SKILL TREE UPGRADES</h3>
+            <div class="skill-upgrade-row">
+              <span>ATTACK POWER (+10%)</span>
+              <button id="btn-upg-atk" class="btn-skill-upg">UPGRADE</button>
+            </div>
+            <div class="skill-upgrade-row">
+              <span>MOVEMENT SPEED (+8%)</span>
+              <button id="btn-upg-speed" class="btn-skill-upg">UPGRADE</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -198,7 +230,7 @@
     <!-- Announcement Banner -->
     <div id="announcement-banner" class="hidden">
       <div id="announcement-title">BUY PHASE</div>
-      <div id="announcement-subtitle">PRESS [ENTER] CHAT | [B] SHOP | [F] INSPECT | [C] SMOKE | [V] FLASH</div>
+      <div id="announcement-subtitle">PRESS [ENTER] CHAT | [B] SHOP | [I] INVENTORY | [F] INSPECT</div>
     </div>
 
     <!-- Spike Plant / Defuse Progress Bar -->
@@ -371,7 +403,7 @@
         <div class="modal-footer">
           <button id="btn-deploy" class="btn-primary-glow">DEPLOY TO MATCH</button>
           <div class="controls-hint">
-            <span>WASD: Move</span> | <span>LMB: Shoot</span> | <span>Enter: Chat</span> | <span>B: Shop</span> | <span>F: Inspect</span> | <span>Z: Ping</span>
+            <span>WASD: Move</span> | <span>LMB: Shoot</span> | <span>Enter: Chat</span> | <span>B: Shop</span> | <span>I: Inventory</span> | <span>F: Inspect</span>
           </div>
         </div>
       </div>
